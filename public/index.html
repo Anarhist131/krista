@@ -617,6 +617,13 @@ audio, video { width: 100%; max-width: 280px; margin-top: 4px; border-radius: 8p
   </symbol>
 </svg>
 
+// Полифилл для CSS.escape (Safari/iOS)
+if (!CSS.escape) {
+  CSS.escape = function(value) {
+    return String(value).replace(/([^\w-])/g, '\\$1');
+  };
+}
+
 <script>
 const VERSION_STR = '4.65';
 const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
