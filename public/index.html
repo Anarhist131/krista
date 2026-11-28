@@ -1115,11 +1115,17 @@ function enterMultiMode(initialId) {
   $('chatMessages').classList.add('multi-mode');
   $('multiBar').classList.add('active');
   if (initialId) {
-    const el = $('chatMessages').querySelector(`.msg[data-id="${CSS.escape(initialId)}"]`);
-    if (el) el.classList.add('selected');
+    // Безопасный поиск без CSS.escape
+    const allMsgs = document.querySelectorAll('.msg');
+    for (const el of allMsgs) {
+      if (el.dataset.id === initialId) {
+        el.classList.add('selected');
+        break;
+      }
+    }
   }
   updateMultiBar();
-}
+  }
 function exitMultiMode() {
   multiMode = false;
   multiSelected = new Set();
