@@ -675,4 +675,4 @@ $('chatName').addEventListener('click',()=>{if(currentChatMeta&&!currentChatMeta
 (async function init(){applyTheme(localStorage.getItem('krista_theme')||'oldschool');applyUI();applyI18n();if(token&&currentUser){try{$('app').style.display='flex';const me=await api('/api/me');currentUser=me;localStorage.setItem('krista_user',JSON.stringify(me));profile={emoji:me.nicknameEmoji||'',name:me.nickname,login:me.login,status:localStorage.getItem('krista_profile_status')||'В сети'};if(me.theme)applyTheme(me.theme);updateMenuProfile();await loadChats();connectWS();$('globalSearchInput').addEventListener('input',e=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(()=>{searchQuery=e.target.value;renderContacts()},300)})}catch(e){if(e.status===401)logout();else $('app').style.display='flex'}}else{$('loginScreen').classList.add('active')}})();
 </script>
 </body>
-          </html>
+</html>
