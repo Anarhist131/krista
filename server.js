@@ -1,4 +1,4 @@
-// КРИСТА.NET · server.js v4.64
+// КРИСТА.NET · server.js v4.68
 'use strict';
 const express = require('express');
 const http = require('http');
@@ -29,7 +29,7 @@ const ALLOWED_THEMES = ['sunset', 'classic', 'oldschool', 'watermelon'];
 const ALLOWED_FRAMES = ['none', 'devil', 'star', 'sparkle', 'vine', 'flower'];
 const ALLOWED_REACTIONS = ['yahoo', 'victory', 'tongue', 'sarcasm', 'cray2', 'facepalm'];
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const VERSION = '4.64';
+const VERSION = '4.68';
 
 const ACHIEVEMENTS = {
   first_message:{icon:'🎯',name:'Первое слово',desc:'Отправить первое сообщение'},
@@ -93,6 +93,7 @@ async function connectDB() {
       await chatsCol.createIndex({ members: 1 }).catch(() => {});
       await messagesCol.createIndex({ chatId: 1, timestamp: 1 }).catch(() => {});
       await messagesCol.createIndex({ sender: 1 }).catch(() => {});
+      await messagesCol.createIndex({ sender: 1, deleted: 1 }).catch(() => {});
       await messagesCol.createIndex({ chatId: 1, readBy: 1 }).catch(() => {});
       await messagesCol.createIndex({ fileId: 1 }, { sparse: true }).catch(() => {});
       await filesCol.createIndex({ uploader: 1 }).catch(() => {});
@@ -134,9 +135,14 @@ async function migrate() {
     }
     const m464 = await countersCol.findOne({ _id: 'migrated_v464' });
     if (!m464) {
-      // v4.64 — только маркер, структура данных не менялась
       await countersCol.updateOne({ _id: 'migrated_v464' }, { $set: { value: 1, date: new Date().toISOString() } }, { upsert: true });
       console.log('Миграция v4.64 завершена');
+    }
+    const m468 = await countersCol.findOne({ _id: 'migrated_v468' });
+    if (!m468) {
+      // v4.68 — баннеры/статус/канал: поля опциональные, структура не ломается
+      await countersCol.updateOne({ _id: 'migrated_v468' }, { $set: { value: 1, date: new Date().toISOString() } }, { upsert: true });
+      console.log('Миграция v4.68 завершена');
     }
   } catch (e) { console.error('Миграция:', e); }
 }
@@ -210,6 +216,7 @@ function pubUser(doc) {
     avatarFrame: validFrame(doc.avatarFrame),
     loginChangeableAt: doc.loginChangeableAt || null,
     tgChatId: !!doc.tgChatId, theme: doc.theme || 'sunset',
+    bannerFileId: doc.bannerFileId || null, status: doc.status || '', featuredChannelId: doc.featuredChannelId || null,
     pinnedChats: doc.pinnedChats || [], archivedChats: doc.archivedChats || [],
     mutedChats: doc.mutedChats || {}, searchHistory: doc.searchHistory || [],
     achievements: doc.achievements || [],
@@ -224,6 +231,7 @@ function pubUserShort(doc) {
     nicknameEmoji: doc.nicknameEmoji || '',
     avatarFileId: doc.avatarFileId || null,
     avatarFrame: validFrame(doc.avatarFrame),
+    bannerFileId: doc.bannerFileId || null, status: doc.status || '', featuredChannelId: doc.featuredChannelId || null,
     online: isOnline(doc.login)
   };
 }
@@ -348,7 +356,6 @@ app.get('/api/kolobok/:name', h(async (req, res) => {
 
 // === RATE LIMITS ===
 const loginAttempts = new Map(), wsRate = new Map(), tgLinkAttempts = new Map(), startAttempts = new Map();
-// [SECURITY v4.64] Дополнительные лимиты на дорогие/чувствительные эндпоинты
 const registerAttempts = new Map(), uploadAttempts = new Map(), exportAttempts = new Map(), batchFwdAttempts = new Map();
 
 function rateLimited(map, key, max, windowMs) {
@@ -380,7 +387,6 @@ setInterval(() => {
 
 // === AUTH ===
 app.post('/api/register', h(async (req, res) => {
-  // [SECURITY v4.64] Rate limit на регистрацию
   const ip = req.ip || 'unknown';
   if (rateLimited(registerAttempts, ip, 5, 3600000)) return res.status(429).json({ error: 'Слишком много регистраций. Попробуйте позже.' });
   const { login, nickname, password, confirmPassword } = req.body || {};
@@ -410,7 +416,6 @@ app.post('/api/login', h(async (req, res) => {
   const { login, password } = req.body || {};
   if (!login || !password) return res.status(400).json({ error: 'Заполните поля' });
   const user = await usersCol.findOne({ login: { $regex: new RegExp('^' + escRe(login) + '$', 'i') } });
-  // [SECURITY v4.64] Унифицированный ответ — не раскрываем, существует ли аккаунт
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ error: 'Неверные учётные данные' });
   }
@@ -435,7 +440,6 @@ app.put('/api/me', authMw, h(async (req, res) => {
     const err = validateLogin(b.newLogin);
     if (err) return res.status(400).json({ error: err });
     if (user.loginChangeableAt && Date.now() < new Date(user.loginChangeableAt).getTime()) return res.status(429).json({ error: 'Логин можно менять раз в день' });
-    // [SECURITY v4.64] Смена логина требует подтверждения паролем
     if (!b.password || !(await bcrypt.compare(b.password, user.password))) {
       return res.status(401).json({ error: 'Неверный пароль' });
     }
@@ -456,6 +460,22 @@ app.put('/api/me', authMw, h(async (req, res) => {
   if (b.avatarFileId !== undefined) {
     if (b.avatarFileId === null) up.avatarFileId = null;
     else { const f = await filesCol.findOne({ _id: b.avatarFileId, uploader: req.userLogin, purpose: 'avatar' }); if (!f) return res.status(400).json({ error: 'Файл не найден' }); up.avatarFileId = b.avatarFileId; }
+  }
+  if (b.status !== undefined) {
+    if (typeof b.status !== 'string' || b.status.length > 60) return res.status(400).json({ error: 'Статус: до 60 символов' });
+    up.status = b.status.trim().slice(0, 60);
+  }
+  if (b.bannerFileId !== undefined) {
+    if (b.bannerFileId === null) up.bannerFileId = null;
+    else { const f = await filesCol.findOne({ _id: b.bannerFileId, uploader: req.userLogin, purpose: 'banner' }); if (!f) return res.status(400).json({ error: 'Баннер не найден' }); up.bannerFileId = b.bannerFileId; }
+  }
+  if (b.featuredChannelId !== undefined) {
+    if (b.featuredChannelId === null || b.featuredChannelId === '') up.featuredChannelId = null;
+    else {
+      const ch = await chatsCol.findOne({ _id: b.featuredChannelId, isChannel: true });
+      if (!ch || (ch.owner !== req.userLogin && !(ch.admins || []).includes(req.userLogin))) return res.status(400).json({ error: 'Это не ваш канал' });
+      up.featuredChannelId = b.featuredChannelId;
+    }
   }
   if (b.dailyDigest !== undefined) up.dailyDigest = !!b.dailyDigest;
   if (b.pinnedChats !== undefined) { const v = sanitizeStringArray(b.pinnedChats); if (v) up.pinnedChats = v; }
@@ -485,7 +505,6 @@ app.put('/api/me', authMw, h(async (req, res) => {
       filesCol.updateMany({ uploader: old }, { $set: { uploader: newLogin } }),
       threadsCol.updateMany({ author: old }, { $set: { author: newLogin } }),
       threadPostsCol.updateMany({ author: old }, { $set: { author: newLogin } }),
-      // [SECURITY v4.64] Инвалидируем bot-сессии после смены логина
       botSessionsCol.deleteMany({ 'data.login': old })
     ]);
     const oldSet = clients.get(old);
@@ -502,7 +521,6 @@ app.put('/api/me', authMw, h(async (req, res) => {
 
 app.delete('/api/me', authMw, h(async (req, res) => {
   const login = req.userLogin;
-  // [SECURITY v4.64] Удаление аккаунта требует подтверждения паролем
   const { password } = req.body || {};
   if (!password) return res.status(400).json({ error: 'Введите пароль для подтверждения' });
   const u = await usersCol.findOne({ login }, { projection: { password: 1 } });
@@ -536,7 +554,7 @@ app.get('/api/users/:login', authMw, h(async (req, res) => {
   if (!login) return res.status(400).json({ error: 'Логин обязателен' });
   const user = await usersCol.findOne({ login: { $regex: new RegExp('^' + escRe(login) + '$', 'i') } });
   if (!user) return res.status(404).json({ error: 'Не найден' });
-  res.json({ ...pubUserShort(user), online: isOnline(user.login), achievements: user.achievements || [] });
+  res.json({ ...pubUserShort(user), online: isOnline(user.login), lastSeen: user.lastSeen || null, achievements: user.achievements || [] });
 }));
 
 app.get('/api/search', authMw, h(async (req, res) => {
@@ -786,6 +804,12 @@ app.post('/api/groups', authMw, h(async (req, res) => {
   res.status(201).json({ success: true, chatId: id, login });
 }));
 
+app.get('/api/channel-card/:chatId', authMw, h(async (req, res) => {
+  const ch = await chatsCol.findOne({ _id: req.params.chatId, isChannel: true });
+  if (!ch) return res.status(404).json({ error: 'Канал не найден' });
+  res.json({ id: ch._id, name: ch.name, login: ch.login || null, avatarFileId: ch.avatarFileId || null, membersCount: ch.members.length, isPrivate: !!ch.isPrivate, isMember: ch.members.includes(req.userLogin) });
+}));
+
 app.get('/api/chats/find/:login', authMw, h(async (req, res) => {
   const login = String(req.params.login || '').trim();
   const chat = await chatsCol.findOne({ type: 'group', login: { $regex: new RegExp('^' + escRe(login) + '$', 'i') } });
@@ -873,7 +897,6 @@ app.get('/api/chats/:chatId/info', authMw, requireChatMember, h(async (req, res)
 }));
 
 app.get('/api/chats/:chatId/export', authMw, requireChatMember, h(async (req, res) => {
-  // [SECURITY v4.64] Rate limit на экспорт
   if (rateLimited(exportAttempts, req.userLogin, 5, 60000)) return res.status(429).json({ error: 'Слишком часто. Подождите минуту.' });
   const chat = req.chat;
   const msgs = await messagesCol.find({ chatId: chat._id, deleted: { $ne: true } }).sort({ timestamp: 1 }).toArray();
@@ -1051,7 +1074,6 @@ app.post('/api/messages/batch-delete', authMw, h(async (req, res) => {
 }));
 
 app.post('/api/messages/batch-forward', authMw, h(async (req, res) => {
-  // [SECURITY v4.64] Rate limit на массовую пересылку
   if (rateLimited(batchFwdAttempts, req.userLogin, 10, 60000)) return res.status(429).json({ error: 'Слишком часто' });
   const { messageIds, targetChatId } = req.body || {};
   if (!Array.isArray(messageIds) || !messageIds.length) return res.status(400).json({ error: 'Нужен массив' });
@@ -1148,7 +1170,6 @@ async function processNewMessage(chatId, sender, text, clientId, replyTo, fileId
   if (chat.isChannel && !(chat.admins || []).includes(sender) && chat.owner !== sender) return { error: 'Только админы', code: 403 };
   const user = await usersCol.findOne({ login: sender });
   if (!user) return { error: 'Не найден', code: 404 };
-  // [SECURITY v4.64] Проверка прав на fileId — нельзя вкинуть чужой файл
   if (fileId) {
     const ownFile = await filesCol.findOne({ _id: fileId, uploader: sender });
     if (!ownFile) {
@@ -1278,7 +1299,6 @@ async function sendTG(buffer, filename, mimetype, caption) {
 }
 
 app.post('/api/upload', authMw, (req, res, next) => {
-  // [SECURITY v4.64] Rate limit на загрузку
   if (rateLimited(uploadAttempts, req.userLogin, 20, 60000)) return res.status(429).json({ error: 'Слишком часто. Подождите минуту.' });
   upload.single('file')(req, res, err => {
     if (err) { if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Файл больше 20 МБ' }); return res.status(400).json({ error: 'Ошибка загрузки' }); }
@@ -1306,6 +1326,18 @@ app.post('/api/upload', authMw, (req, res, next) => {
     await filesCol.insertOne({ _id: fileId, tgFileId, name: filename, size, mime: mimetype, kind: 'image', uploader: req.userLogin, purpose: 'avatar', uploadedAt: new Date().toISOString() });
     if (user.avatarFileId && user.avatarFileId !== fileId) await filesCol.deleteOne({ _id: user.avatarFileId, purpose: 'avatar' }).catch(() => {});
     await usersCol.updateOne({ login: req.userLogin }, { $set: { avatarFileId: fileId } });
+    return res.json({ success: true, fileId });
+  }
+  if (purpose === 'banner') {
+    const filename = `banner-${req.userLogin}.jpg`;
+    const tgFileId = await wrapSend(filename, mimetype, buildCaption({ num, cat: 'banner', uploader: req.userLogin, nick: user.nickname, size, mime: mimetype, filename }));
+    if (!tgFileId) return;
+    const fileId = uuidv4();
+    await filesCol.insertOne({ _id: fileId, tgFileId, name: filename, size, mime: mimetype, kind: 'image', uploader: req.userLogin, purpose: 'banner', uploadedAt: new Date().toISOString() });
+    if (user.bannerFileId && user.bannerFileId !== fileId) await filesCol.deleteOne({ _id: user.bannerFileId, purpose: 'banner' }).catch(() => {});
+    await usersCol.updateOne({ login: req.userLogin }, { $set: { bannerFileId: fileId } });
+    const freshB = await usersCol.findOne({ login: req.userLogin });
+    broadcast({ type: 'userUpdated', payload: pubUserShort(freshB) });
     return res.json({ success: true, fileId });
   }
   if (purpose === 'group_avatar') {
@@ -1822,10 +1854,23 @@ async function handleWsMessage(ws, raw) {
   if (type === 'ping') { ws.send(JSON.stringify({ type: 'pong', payload: { t: Date.now() } })); return; }
   if (type === 'activeChat') {
     ws.currentChatId = payload?.chatId || null;
-    if (ws.currentChatId) { const msgs = await messagesCol.find({ chatId: ws.currentChatId, sender: { $ne: ws.login }, deleted: { $ne: true } }).toArray(); await markReadForUser(ws.currentChatId, ws.login, msgs); }
+    if (ws.currentChatId) {
+      const chat = await chatsCol.findOne({ _id: ws.currentChatId, members: ws.login });
+      if (!chat) { ws.currentChatId = null; return; }
+      const msgs = await messagesCol.find({ chatId: ws.currentChatId, sender: { $ne: ws.login }, deleted: { $ne: true } }).toArray();
+      await markReadForUser(ws.currentChatId, ws.login, msgs);
+    }
     return;
   }
-  if (type === 'delivered') { const { messageId } = payload || {}; if (!messageId) return; await messagesCol.updateOne({ _id: messageId }, { $addToSet: { deliveredTo: ws.login } }); return; }
+  if (type === 'delivered') {
+    const { messageId } = payload || {}; if (!messageId) return;
+    const msg = await messagesCol.findOne({ _id: messageId }, { projection: { chatId: 1 } });
+    if (!msg) return;
+    const chat = await chatsCol.findOne({ _id: msg.chatId, members: ws.login }, { projection: { _id: 1 } });
+    if (!chat) return;
+    await messagesCol.updateOne({ _id: messageId }, { $addToSet: { deliveredTo: ws.login } });
+    return;
+  }
   if (type === 'newMessage') {
     const { chatId, text, replyTo, clientId, fileId, forwardFrom } = payload || {};
     const r = await processNewMessage(chatId, ws.login, text, clientId, replyTo, fileId, forwardFrom);
@@ -1899,7 +1944,6 @@ setInterval(() => {
   }
 }, 30000);
 
-// [SECURITY v4.64] SPA fallback — не кэшировать index.html
 app.use((req, res, next) => {
   if (req.method !== 'GET') return next();
   if (req.path.startsWith('/api/')) return next();
@@ -1913,7 +1957,6 @@ app.use((err, req, res, next) => {
 });
 
 process.on('unhandledRejection', e => console.error('unhandledRejection:', e));
-// [SECURITY v4.64] uncaughtException → перезапуск (оркестратор поднимет)
 process.on('uncaughtException', e => {
   console.error('uncaughtException:', e);
   setTimeout(() => process.exit(1), 500);
