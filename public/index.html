@@ -70,7 +70,6 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .app-wrap{position:relative;width:100%;max-width:420px;height:100dvh;max-height:860px;display:flex;flex-direction:column;overflow:hidden;background:rgba(0,0,0,.35);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:0;isolation:isolate}
 @media (min-width:480px){.app-wrap{border-radius:24px;border:1px solid var(--glass-line);height:calc(100dvh - 40px);max-height:820px;box-shadow:0 30px 80px rgba(0,0,0,.8)}}
 
-/* ПОЛОСКА СИГНАЛА (для дальтоника: светится / потухшая) */
 .icq-topline{position:absolute;top:0;left:0;right:0;height:3px;z-index:10;transition:all .3s;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
 .icq-topline.online{background:linear-gradient(90deg,transparent,#43e97b,transparent);box-shadow:0 0 10px #43e97b,0 0 22px rgba(67,233,123,.55)}
 .icq-topline.connecting{animation:signalDim 1.2s ease-in-out infinite}
@@ -124,17 +123,15 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .avf.f-flower{box-shadow:0 0 0 2px #ff8ac2,0 0 10px rgba(255,138,194,.55)}
 .avf.f-flower::after{content:'🌸';position:absolute;top:-8px;right:-8px;font-size:13px;z-index:3}
 
-/* ═══ БАННЕРЫ (TikTok-style) ═══ */
+/* БАННЕРЫ */
 .banner-fill{background-size:cover;background-position:center;background-color:var(--bg-2);position:relative}
 .banner-default{background:linear-gradient(120deg,var(--bg-2),rgba(var(--accent-rgb),.55),var(--accent-2),var(--bg-1));background-size:300% 300%;animation:bannerFlow 12s ease infinite}
 .banner-default::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 14px,rgba(255,255,255,.045) 14px 15px)}
 @keyframes bannerFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 
-/* Статус в рамочке */
 .status-chip{display:inline-block;margin-top:8px;padding:5px 14px;border:1px solid rgba(var(--accent-rgb),.5);border-radius:999px;background:rgba(var(--accent-rgb),.1);color:var(--accent);font-size:12.5px;font-style:normal;font-family:var(--font-body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status-chip.empty{border-color:var(--glass-line);background:transparent;color:var(--text-3);font-size:10px;font-family:var(--font-mono);padding:3px 10px}
 
-/* Шапка бокового меню с баннером */
 .menu-panel{position:absolute;inset:0;z-index:40;display:flex;transform:translateX(-100%);transition:transform .28s cubic-bezier(.32,.72,0,1);pointer-events:none}
 .menu-panel.open{transform:translateX(0);pointer-events:auto}
 .menu-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);opacity:0;transition:opacity .28s}
@@ -150,7 +147,6 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .menu-login{font-family:var(--font-mono);font-size:11px;color:var(--text-3);margin-top:2px}
 .menu-status{margin-top:8px}
 
-/* Публичный профиль с баннером */
 .profile-sheet .modal-body{padding:0}
 .profile-hero{position:relative}
 .ph-banner{height:170px;position:relative}
@@ -167,7 +163,6 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .ph-section-title{font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin:16px 0 8px}
 .ph-empty{font-size:11px;color:var(--text-4);text-align:center;padding:14px;border:1px dashed var(--glass-line);border-radius:12px}
 
-/* Карточка канала (как в Telegram) */
 .channel-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--glass-base);border:1px solid var(--glass-line);cursor:pointer;transition:all .15s}
 .channel-card:active{transform:scale(.98);background:rgba(255,255,255,.1)}
 .cc-avatar{width:46px;height:46px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;overflow:hidden}
@@ -177,8 +172,12 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .cc-sub{font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc-go{color:var(--accent);font-size:22px;flex-shrink:0}
 
-/* Превью баннера в настройках */
 .banner-preview{height:90px;border-radius:14px;border:1px solid var(--glass-line);margin-bottom:8px;overflow:hidden}
+
+/* ЦВЕТ НИКА */
+.color-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.color-row input[type="color"]{width:52px;height:44px;padding:2px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass-base);cursor:pointer;flex-shrink:0}
+.color-preview{flex:1;font-weight:700;font-size:15px;text-align:center;padding:11px;border-radius:12px;background:var(--glass-base);border:1px solid var(--glass-line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .chat-view{position:absolute;inset:0;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));display:flex;flex-direction:column;z-index:30;transform:translateX(100%);transition:transform .28s cubic-bezier(.32,.72,0,1)}
 .chat-view.open{transform:translateX(0)}
@@ -211,6 +210,32 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .msg-meta .chk{color:var(--accent)}
 .msg-meta .chk.read{font-weight:700}
 .msg-sender{font-size:10.5px;font-weight:700;color:var(--accent);margin-bottom:2px}
+
+/* ПЕРЕХОД ПО ССЫЛКЕ / ЦИТАТЕ */
+.msg-flash .msg-bubble{box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(var(--accent-rgb),.6);animation:flashPulse 1s ease 2}
+@keyframes flashPulse{50%{box-shadow:0 0 0 2px var(--accent),0 0 4px rgba(var(--accent-rgb),.2)}}
+.quote{cursor:pointer}
+
+/* ФОРМАТИРОВАНИЕ ТЕКСТА */
+.md-code{font-family:var(--font-mono);background:rgba(0,0,0,.35);border:1px solid var(--glass-line);border-radius:6px;padding:1px 5px;font-size:12px}
+.msg.out .md-code{background:rgba(0,0,0,.25)}
+.md-pre{font-family:var(--font-mono);background:rgba(0,0,0,.35);border:1px solid var(--glass-line);border-radius:10px;padding:8px 10px;font-size:12px;white-space:pre-wrap;word-break:break-word;margin:4px 0}
+.msg.out .md-pre{background:rgba(0,0,0,.25)}
+.md-spoiler{background:rgba(var(--accent-rgb),.3);border-radius:6px;padding:0 4px;cursor:pointer;color:transparent;transition:background .25s,color .25s}
+.md-spoiler:not(.revealed) img,.md-spoiler:not(.revealed) a,.md-spoiler:not(.revealed) .kolobok{opacity:0}
+.md-spoiler.revealed{background:rgba(var(--accent-rgb),.12);color:inherit}
+.msg.out .md-spoiler{background:rgba(0,0,0,.35)}
+.msg.out .md-spoiler.revealed{background:rgba(255,255,255,.25);color:inherit}
+
+/* ПАНЕЛЬ ФОРМАТИРОВАНИЯ */
+.fmt-bar{display:none;flex-shrink:0;gap:6px;padding:8px 12px;background:var(--glass-base);border-top:1px solid var(--glass-line)}
+.fmt-bar.active{display:flex}
+.fmt-btn{flex:1;padding:9px 0;border-radius:10px;background:var(--glass-base);border:1px solid var(--glass-line);color:var(--text);font-family:var(--font-mono);font-size:12px;cursor:pointer;transition:all .12s}
+.fmt-btn:active{transform:scale(.93);background:rgba(var(--accent-rgb),.2)}
+.fmt-btn.fb-b{font-weight:800}
+.fmt-btn.fb-i{font-style:italic}
+.fmt-btn.fb-s{text-decoration:line-through}
+.fmt-btn.fb-sp{color:var(--accent)}
 
 .rx-msg-row{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
 .rx-chip{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.12);border:1px solid transparent;border-radius:9px;padding:1px 6px;font-size:10px;cursor:pointer;color:var(--text)}
@@ -256,7 +281,6 @@ html[data-theme="classic"] body{ background:linear-gradient(135deg,#0a4a7f,#1a6d
 .modal-close{width:32px;height:32px;border-radius:10px;background:var(--glass-base);border:1px solid var(--glass-line);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .modal-body{padding:16px 18px 20px;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.5) transparent}
 
-/* Скроллбары в стиле приложения */
 .contact-list::-webkit-scrollbar,.chat-messages::-webkit-scrollbar,.modal-body::-webkit-scrollbar,.menu-content::-webkit-scrollbar,#langRows::-webkit-scrollbar,.emoji-grid::-webkit-scrollbar,#gsMembersList::-webkit-scrollbar,#groupMembersList::-webkit-scrollbar{width:4px}
 .contact-list::-webkit-scrollbar-track,.chat-messages::-webkit-scrollbar-track,.modal-body::-webkit-scrollbar-track,.menu-content::-webkit-scrollbar-track{background:transparent}
 .contact-list::-webkit-scrollbar-thumb,.chat-messages::-webkit-scrollbar-thumb,.modal-body::-webkit-scrollbar-thumb,.menu-content::-webkit-scrollbar-thumb,#langRows::-webkit-scrollbar-thumb,.emoji-grid::-webkit-scrollbar-thumb,#gsMembersList::-webkit-scrollbar-thumb,#groupMembersList::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb),.5);border-radius:2px}
@@ -396,7 +420,7 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
     </div>
     <div class="brand-block">
       <div class="brand-name">Криста.Net</div>
-      <div class="brand-sub">v4.68</div>
+      <div class="brand-sub">v4.69</div>
     </div>
     <button class="icon-btn accent" id="createBtn" title="Создать">✏️</button>
   </div>
@@ -438,8 +462,19 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
       <div class="emoji-grid" id="emojiGrid"></div>
     </div>
 
+    <!-- ПАНЕЛЬ ФОРМАТИРОВАНИЯ -->
+    <div class="fmt-bar" id="fmtBar">
+      <button class="fmt-btn fb-b" data-fmt="bold" title="Жирный">B</button>
+      <button class="fmt-btn fb-i" data-fmt="italic" title="Курсив">I</button>
+      <button class="fmt-btn fb-s" data-fmt="strike" title="Зачёркнутый">S</button>
+      <button class="fmt-btn" data-fmt="code" title="Код">&lt;/&gt;</button>
+      <button class="fmt-btn" data-fmt="pre" title="Блок кода">{ }</button>
+      <button class="fmt-btn fb-sp" data-fmt="spoiler" title="Скрытый">👁</button>
+    </div>
+
     <div class="chat-input-bar">
       <button class="icon-btn" id="emojiToggleBtn">😊</button>
+      <button class="icon-btn" id="fmtToggleBtn" title="Форматирование">✍️</button>
       <button class="icon-btn" onclick="document.getElementById('fileInput').click()">📎</button>
       <input type="file" id="fileInput" style="display:none">
       <input type="text" id="msgInput" data-i18n-ph="chat.msgPlaceholder" placeholder="Сообщение..." maxlength="2000">
@@ -447,7 +482,7 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
     </div>
   </div>
 
-  <!-- SIDE MENU: баннер + аватар + ник + логин + статус -->
+  <!-- SIDE MENU -->
   <div class="menu-panel" id="menuPanel">
     <div class="menu-backdrop" id="menuBackdrop"></div>
     <div class="menu-content">
@@ -536,7 +571,7 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
     </div>
   </div>
 
-  <!-- PROFILE (свой): + баннер + канал -->
+  <!-- PROFILE -->
   <div class="modal" id="profileModal">
     <div class="modal-box">
       <div class="modal-header"><div class="modal-title" data-i18n="prof.title">Аккаунт</div><button class="modal-close" onclick="closeModal('profileModal')">✕</button></div>
@@ -554,6 +589,12 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
         </div>
         <label data-i18n="prof.emoji">Эмодзи</label><input type="text" id="profileEmoji" placeholder="🍑" maxlength="4" style="text-align:center;font-size:22px">
         <label data-i18n="prof.nick">Ник</label><input type="text" id="profileName" placeholder="Ник" maxlength="30">
+        <label data-i18n="prof.color">Цвет ника</label>
+        <div class="color-row">
+          <input type="color" id="profileNickColor" value="#ff3b30">
+          <div class="color-preview" id="nickColorPreview">Ник</div>
+        </div>
+        <div class="gs-avatar-hint" style="text-align:left" data-i18n="prof.colorHint">Цвет ника виден всем</div>
         <label data-i18n="prof.status">Статус</label><input type="text" id="profileStatus" placeholder="Мой статус..." maxlength="60">
         <div class="setting-section" data-i18n="prof.banner">Баннер профиля</div>
         <div class="banner-preview banner-fill banner-default" id="profileBannerPreview"></div>
@@ -607,6 +648,7 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
         <div class="list-btn" id="gsRowLogin"><span class="ico">@</span><span class="lbl" data-i18n="gset.login">Логин</span><input type="text" id="gsLoginInput" maxlength="32" style="flex:1;margin:0;width:auto;font-size:12px;padding:6px 10px"><button onclick="changeGroupLogin()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:var(--text);padding:6px 12px;border-radius:10px;font-family:var(--font-head);font-weight:600;font-size:12px;margin:0">OK</button></div>
         <label class="list-btn" id="gsRowPrivate" style="cursor:pointer"><span class="ico">🔒</span><span class="lbl" data-i18n="gset.private">Приватная</span><input type="checkbox" id="gsFlagPrivate" style="width:20px;height:20px;margin:0;padding:0;accent-color:var(--accent)"></label>
         <button class="list-btn primary" id="gsInviteBtn" onclick="createInvite()"><span class="ico">🔗</span><span class="lbl" data-i18n="gset.invite">Приглашение</span></button>
+        <button class="list-btn" id="gsExportBtn" onclick="exportChatTxt(gsChatId)"><span class="ico">📄</span><span class="lbl" data-i18n="gset.export">Экспорт в файл</span></button>
         <div style="margin-top:10px;font-size:10px;font-family:var(--font-mono);text-transform:uppercase" data-i18n="gset.members">Участники</div>
         <div id="gsMembersList"></div>
         <div class="list-btn"><span class="ico">➕</span><span class="lbl" data-i18n="gset.addMember">Добавить</span><input type="text" id="gsAddInput" maxlength="32" placeholder="login" style="flex:1;margin:0;width:auto;font-size:12px;padding:6px 10px"><button onclick="addMemberToGroup()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:var(--text);padding:6px 12px;border-radius:10px;font-family:var(--font-head);font-weight:600;font-size:12px;margin:0">➕</button></div>
@@ -627,7 +669,7 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
     </div>
   </div>
 
-  <!-- INFO USER: публичный профиль с баннером -->
+  <!-- INFO USER -->
   <div class="modal" id="infoUserModal">
     <div class="modal-box profile-sheet">
       <div class="modal-header"><div class="modal-title" data-i18n="infouser.title">Профиль</div><button class="modal-close" onclick="closeModal('infoUserModal')">✕</button></div>
@@ -732,7 +774,7 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
   <div class="login-box">
     <svg class="login-logo"><use href="#krista-logo"/></svg>
     <div class="login-title">Криста.Net</div>
-    <div class="login-sub" data-i18n="login.version">Версия 4.68</div>
+    <div class="login-sub" data-i18n="login.version">Версия 4.69</div>
     <div class="login-tabs">
       <button class="active" id="tabLoginBtn" onclick="switchAuthTab('login')" data-i18n="auth.loginTab">ВХОД</button>
       <button id="tabRegBtn" onclick="switchAuthTab('reg')" data-i18n="auth.regTab">РЕГИСТРАЦИЯ</button>
@@ -760,13 +802,13 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
 </svg>
 
 <script>
-// ═══════════ КРИСТА.NET · КЛИЕНТ v4.68 ═══════════
+// ═══════════ КРИСТА.NET · КЛИЕНТ v4.69 · ЧАСТЬ A ═══════════
 
 if (!window.CSS) window.CSS = {};
 if (!CSS.escape) CSS.escape = v => String(v).replace(/([^\w-])/g, '\\$1');
 
 // ── Константы ──
-const VERSION_STR = '4.68';
+const VERSION_STR = '4.69';
 const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -817,34 +859,33 @@ function isSingleSticker(text) {
   try { return /^(?:\p{Extended_Pictographic}|\u200D|\uFE0F|\p{Emoji_Modifier}){1,6}$/u.test(t); }
   catch { return t.length <= 8 && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t); }
 }
+
+// ── Рендер текста: ссылки, колобки, упоминания + ФОРМАТИРОВАНИЕ ──
 function renderKolobki(text) {
   let s = esc(String(text == null ? '' : text));
   const ph = [];
+  const put = html => { const i = ph.length; ph.push(html); return `\u0001${i}\u0001`; };
   s = s.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi, match => {
     const rawUrl = match.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#039;/g,"'");
     const u = rawUrl.startsWith('www.') ? 'http://' + rawUrl : rawUrl;
-    const i = ph.length;
-    ph.push(`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${match}</a>`);
-    return `\u0001${i}\u0001`;
+    return put(`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${match}</a>`);
   });
-  s = s.replace(/\[([a-z0-9_]+)\]/g, (m, k) => {
-    if (!KOLOBKI_SET.has(k)) return m;
-    const i = ph.length;
-    ph.push(`<img class="kolobok" src="${kolobokUrl(k)}" style="width:24px;height:24px;vertical-align:-5px;" alt="${esc(k)}">`);
-    return `\u0001${i}\u0001`;
-  });
-  s = s.replace(/@([a-zA-Z0-9_-]{3,32})/g, (_, n) => {
-    const i = ph.length;
-    ph.push(`<span class="mention" data-user="${esc(n)}" style="color:var(--accent);font-weight:600;cursor:pointer;">@${esc(n)}</span>`);
-    return `\u0001${i}\u0001`;
-  });
-  return s.replace(/\u0001(\d+)\u0001/g, (_, i) => ph[+i] || '');
+  s = s.replace(/\[([a-z0-9_]+)\]/g, (m, k) => KOLOBKI_SET.has(k) ? put(`<img class="kolobok" src="${kolobokUrl(k)}" style="width:24px;height:24px;vertical-align:-5px;" alt="${esc(k)}">`) : m);
+  s = s.replace(/@([a-zA-Z0-9_-]{3,32})/g, (_, n) => put(`<span class="mention" data-user="${esc(n)}" style="color:var(--accent);font-weight:600;cursor:pointer;">@${esc(n)}</span>`));
+  s = s.replace(/```([\s\S]+?)```/g, (_, code) => put(`<pre class="md-pre">${code}</pre>`));
+  s = s.replace(/`([^`\n]+)`/g, (_, code) => put(`<code class="md-code">${code}</code>`));
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/__([^_\n]+)__/g, '<i>$1</i>');
+  s = s.replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
+  s = s.replace(/\|\|([^|]+)\|\|/g, '<span class="md-spoiler">$1</span>');
+  for (let i = 0; i < 5 && s.indexOf('\u0001') !== -1; i++) s = s.replace(/\u0001(\d+)\u0001/g, (_, idx) => ph[+idx] || '');
+  return s;
 }
 
 // ── Локализация ──
 const BASE_LOCALES = {
 ru: {
-'app.name':'Криста.Net','login.version':'Версия 4.68',
+'app.name':'Криста.Net','login.version':'Версия 4.69',
 'accounts.add':'Добавить аккаунт','accounts.max':'Максимум 5 аккаунтов','accounts.title':'Аккаунты',
 'ach.popup':'Достижение','ach.reset':'Сбросить','ach.title':'Достижения',
 'auth.hint':'Нет аккаунта?','auth.hintReg':'Регистрация','auth.loginLabel':'Логин','auth.loginTab':'ВХОД',
@@ -868,16 +909,17 @@ ru: {
 'forward.title':'Переслать',
 'group.login':'Логин','group.members':'Участники','group.name':'Название','group.publish':'Публикация',
 'gset.addMember':'Добавить','gset.avatarHint':'Нажми на аватар','gset.clear':'Очистить','gset.clearAvatar':'Убрать аватар','gset.delete':'Удалить группу',
-'gset.export':'Экспорт в файл','gset.invite':'Приглашение','gset.leave':'Покинуть','gset.login':'Логин','gset.members':'Участники','gset.name':'Название',
+'gset.export':'Экспорт в TXT','gset.invite':'Приглашение','gset.leave':'Покинуть','gset.login':'Логин','gset.members':'Участники','gset.name':'Название',
 'gset.private':'Приватная','gset.publish':'В каталоге','gset.title':'Настройки группы',
 'infochat.title':'Информация','infouser.title':'Профиль',
 'install.btn':'Установить','install.sub':'Быстрый доступ','install.title':'Установить приложение','invite.title':'Приглашение',
+'invite.loginFirst':'Войди или зарегистрируйся — приглашение применится само',
 'lang.create':'Создать','lang.current':'Текущий язык:','lang.export':'Экспорт','lang.filter':'Поиск ключа...','lang.import':'Импорт','lang.title':'Язык и перевод',
 'lang.delete':'Удалить','lang.builtinHint':'Встроенный язык. Создай свой, чтобы редактировать строки.','lang.overwrite':'Такой язык уже есть. Перезаписать?',
 'nav.chats':'Чаты','nav.create':'Создать','nav.feed':'Лента','nav.search':'Поиск','nav.settings':'Настройки','nav.tg':'Наш Telegram-бот',
 'offline':'Нет соединения','offline.retry':'Повторить',
 'poll.add':'Добавить вариант','poll.anon':'Анонимный','poll.multi':'Несколько вариантов','poll.options':'Варианты (2-10)','poll.question':'Вопрос','poll.title':'Новый опрос',
-'prof.ach':'Достижения','prof.avatar':'Аватар','prof.color':'Цвет ника','prof.delete':'Удалить аккаунт','prof.emoji':'Эмодзи','prof.nick':'Ник','prof.title':'Аккаунт','prof.upload':'Загрузить',
+'prof.ach':'Достижения','prof.avatar':'Аватар','prof.color':'Цвет ника','prof.colorHint':'Цвет ника виден всем','prof.delete':'Удалить аккаунт','prof.emoji':'Эмодзи','prof.nick':'Ник','prof.title':'Аккаунт','prof.upload':'Загрузить',
 'prof.status':'Статус','prof.frame':'Рамка','prof.frameNone':'Нет','prof.frameDevil':'Рога','prof.frameStar':'Звезда','prof.frameSparkle':'Блеск','prof.frameVine':'Лоза','prof.frameFlower':'Цветы',
 'profile.you':'Это вы',
 'search.placeholder':'Поиск...',
@@ -892,10 +934,11 @@ ru: {
 'time.day':'день назад','time.hour':'час назад','time.min':'минуту назад','time.now':'только что','waking':'Сервер просыпается...',
 'list.online':'● Онлайн','list.offline':'○ Офлайн','list.groups':'# Группы','list.empty':'Пока нет чатов','list.notFound':'Ничего не найдено','list.people':'👤 Люди',
 'status.online':'● онлайн','status.offline':'○ офлайн','menu.online':'● в сети',
-'msg.select':'Выбрать','msg.reply':'Ответить','msg.forward':'Переслать','msg.edit':'Изменить','msg.delete':'Удалить',
+'msg.select':'Выбрать','msg.reply':'Ответить','msg.forward':'Переслать','msg.edit':'Изменить','msg.delete':'Удалить','msg.link':'Ссылка на сообщение',
 'chat.act.open':'Открыть','chat.act.pin':'Закрепить','chat.act.unpin':'Открепить','chat.act.mute':'Без звука (8 ч)','chat.act.unmute':'Включить уведомления',
 'chat.act.clear':'Очистить историю','chat.act.delete':'Удалить чат','chat.act.profile':'Профиль собеседника','chat.act.info':'Информация о группе','chat.act.settings':'Настройки группы',
 'file.loading':'Загрузка...','file.error':'⚠️ Ошибка загрузки','file.doc':'📄',
+'fmt.bold':'Жирный','fmt.italic':'Курсив','fmt.strike':'Зачёркнутый','fmt.code':'Код','fmt.pre':'Блок кода','fmt.spoiler':'Скрытый',
 'prof.write':'Написать','prof.banner':'Баннер профиля','prof.bannerUpload':'Загрузить баннер','prof.bannerRemove':'Убрать баннер',
 'prof.channel':'Мой канал','prof.channelNone':'Не выбран','prof.channelHint':'Карточка канала появится в вашем профиле',
 'prof.noAchievements':'Пока нет достижений','prof.subscribers':'подписчиков','prof.channelPrivate':'Приватный канал',
@@ -906,6 +949,8 @@ ru: {
 'toast.empty':'Пустое сообщение','toast.notFound':'Чат не найден','toast.uploadFail':'Ошибка загрузки','toast.netFail':'Ошибка сети','toast.wallRemoved':'Обои убраны',
 'toast.renamed':'Переименовано','toast.loginChanged':'Логин изменён','toast.linkCopied':'Ссылка скопирована','toast.reset':'Сброшено','toast.edited':'Изменено ✓',
 'toast.langCodeBad':'Неверный код','toast.startBot':'Нажми START в боте','toast.creatingCode':'Создаю код привязки...','toast.bannerRemoved':'Баннер убран','toast.joined':'Вы подписались ✓',
+'toast.inviteOk':'Приглашение принято ✓','toast.exporting':'Готовлю файл...','toast.exported':'Файл сохранён ✓','toast.noAccess':'Нет доступа к чату',
+'toast.msgNotLoaded':'Сообщение не загружено — оно слишком старое',
 'confirm.deleteMsg':'Удалить сообщение?','confirm.deleteChat':'Удалить чат навсегда? Сообщения исчезнут у всех.','confirm.clearChat':'Очистить переписку? Это удалит сообщения у всех.',
 'confirm.leaveGroup':'Покинуть группу?','confirm.removeMember':'Удалить участника?','confirm.clearAvatar':'Убрать аватар?','confirm.resetAch':'Сбросить все достижения?',
 'confirm.resetLocal':'Удалить ВСЕ локальные данные: аккаунты, черновики, настройки, языки? Серверные данные не пострадают.','confirm.unlink':'Отвязать аккаунт от бота?',
@@ -913,7 +958,7 @@ ru: {
 'err.load':'Ошибка загрузки','err.required':'Заполните поля','err.passMatch':'Пароли не совпадают'
 },
 en: {
-'app.name':'Krista.Net','login.version':'Version 4.68','auth.loginTab':'LOGIN','auth.regTab':'REGISTER','auth.submitLogin':'SIGN IN','auth.submitReg':'CREATE',
+'app.name':'Krista.Net','login.version':'Version 4.69','auth.loginTab':'LOGIN','auth.regTab':'REGISTER','auth.submitLogin':'SIGN IN','auth.submitReg':'CREATE',
 'auth.loginLabel':'Login','auth.nickLabel':'Nickname','auth.passLabel':'Password','auth.confirmPh':'Repeat password',
 'common.cancel':'Cancel','common.close':'Close','common.copy':'Copy','common.create':'Create','common.save':'Save','common.on':'ON','common.off':'OFF','common.loading':'Loading...',
 'chat.msgPlaceholder':'Message...','chat.search':'Search chat...','chat.noMessages':'No messages','chat.empty':'No messages yet','chat.typing':'typing...','chat.you':'You: ','chat.file':'[file]',
@@ -921,23 +966,27 @@ en: {
 'set.font':'Font','set.wallpaper':'Chat wallpaper','set.wallUpload':'Upload','set.wallClear':'Remove','set.tg':'Telegram','set.data':'Data','set.other':'Actions','set.logout':'Log out',
 'set.account':'Account','set.diag':'Diagnostics','nav.settings':'Settings','nav.tg':'Our Telegram bot','ach.title':'Achievements','ach.reset':'Reset','ach.popup':'Achievement',
 'prof.title':'Account','prof.avatar':'Avatar','prof.upload':'Upload','prof.emoji':'Emoji','prof.nick':'Nickname','prof.status':'Status','prof.frame':'Frame',
+'prof.color':'Nick color','prof.colorHint':'Everyone sees your nick color',
 'prof.frameNone':'None','prof.frameDevil':'Horns','prof.frameStar':'Star','prof.frameSparkle':'Sparkle','prof.frameVine':'Vine','prof.frameFlower':'Flowers',
 'create.title':'Create','create.group':'Group','create.channel':'Channel','group.name':'Name','group.login':'Login','group.members':'Members',
 'gset.title':'Group settings','gset.name':'Name','gset.login':'Login','gset.private':'Private','gset.invite':'Invite','gset.members':'Members','gset.addMember':'Add',
-'gset.clear':'Clear','gset.leave':'Leave','gset.delete':'Delete group','gset.clearAvatar':'Remove avatar','gset.avatarHint':'Tap the avatar',
+'gset.clear':'Clear','gset.leave':'Leave','gset.delete':'Delete group','gset.clearAvatar':'Remove avatar','gset.avatarHint':'Tap the avatar','gset.export':'Export to TXT',
 'forward.title':'Forward','edit.title':'Edit','edit.text':'Text','edit.attach':'Attach file','lang.title':'Language & translation','lang.current':'Current language:',
 'lang.create':'Create','lang.import':'Import','lang.export':'Export','lang.delete':'Delete','lang.filter':'Search key...','diag.title':'Diagnostics',
 'diag.reload':'Reload app','diag.cache':'Clear site cache','diag.reset':'Reset local data','crop.done':'Done','dev.title':'DEVELOPERS','dev.thanks':'Thanks for the smiles',
 'emoji.kolobok':'Koloboks','emoji.emoji':'Emoji','theme.sunset':'Sunset','theme.classic':'Classic','theme.oldschool':'Oldschool','theme.watermelon':'Watermelon',
 'list.online':'● Online','list.offline':'○ Offline','list.groups':'# Groups','list.empty':'No chats yet','list.notFound':'Nothing found','list.people':'👤 People',
-'status.online':'● online','status.offline':'○ offline','menu.online':'● online','msg.select':'Select','msg.reply':'Reply','msg.forward':'Forward','msg.edit':'Edit','msg.delete':'Delete',
+'status.online':'● online','status.offline':'○ offline','menu.online':'● online','msg.select':'Select','msg.reply':'Reply','msg.forward':'Forward','msg.edit':'Edit','msg.delete':'Delete','msg.link':'Message link',
 'chat.act.open':'Open','chat.act.pin':'Pin','chat.act.unpin':'Unpin','chat.act.mute':'Mute (8 h)','chat.act.unmute':'Unmute','chat.act.clear':'Clear history','chat.act.delete':'Delete chat',
 'chat.act.profile':'Contact profile','chat.act.info':'Group info','chat.act.settings':'Group settings',
 'tg.state':'Link status','tg.link':'Link account to bot','tg.linked':'linked ✓','tg.notlinked':'not linked','set.tgOpen':'Open @Krista_server_bot','set.tgUnlink':'Unlink bot',
 'prof.write':'Message','prof.banner':'Profile banner','prof.bannerUpload':'Upload banner','prof.bannerRemove':'Remove banner','prof.channel':'My channel',
 'prof.channelNone':'Not selected','prof.channelHint':'The channel card will appear in your profile','prof.noAchievements':'No achievements yet',
 'prof.subscribers':'subscribers','prof.channelPrivate':'Private channel','toast.bannerRemoved':'Banner removed','confirm.removeBanner':'Remove banner?','toast.joined':'Subscribed ✓',
+'invite.loginFirst':'Sign in or register — the invite will apply automatically','toast.inviteOk':'Invite accepted ✓',
+'fmt.bold':'Bold','fmt.italic':'Italic','fmt.strike':'Strikethrough','fmt.code':'Code','fmt.pre':'Code block','fmt.spoiler':'Spoiler',
 'toast.saved':'Saved','toast.copied':'Copied','toast.deleted':'Deleted','toast.forwarded':'Forwarded ✓','toast.done':'Done ✓','toast.uploading':'Uploading...',
+'toast.exporting':'Preparing file...','toast.exported':'File saved ✓','toast.noAccess':'No access to this chat','toast.msgNotLoaded':'Message not loaded — too old',
 'offline':'No connection','waking':'Server is waking up...'
 }
 };
@@ -1221,17 +1270,19 @@ function renderCard(c) {
   const time = last ? fTime(last.timestamp) : '';
   const unread = c.unreadCount > 0;
   const av = c.isGroup ? (c.avatarFileId ? `<img src="${esc(getAvatarUrl(c.avatarFileId))}">` : '#') : avatarInner(c.otherUser);
+  const nameColor = (!c.isGroup && c.otherUser && c.otherUser.nicknameColor) ? ` style="color:${esc(c.otherUser.nicknameColor)}"` : '';
   return `<div class="contact-card ${unread?'unread':''} ${c.pinned?'pinned':''}" data-id="${esc(c.id)}">
     <div class="contact-avatar">${av}${!c.isGroup?`<span class="status-dot ${isOn?'online':'offline'}"></span>`:''}</div>
-    <div class="contact-body"><div class="contact-name">${c.isChannel?'📢 ':''}${c.isMuted?'🔕 ':''}${esc(c.name)}</div><div class="contact-preview ${c._typing?'typing':''}">${esc(preview)}</div></div>
+    <div class="contact-body"><div class="contact-name"${nameColor}>${c.isChannel?'📢 ':''}${c.isMuted?'🔕 ':''}${esc(c.name)}</div><div class="contact-preview ${c._typing?'typing':''}">${esc(preview)}</div></div>
     <div class="contact-meta"><div class="contact-time">${time}</div>${unread?`<div class="badge">${c.unreadCount>99?'99+':c.unreadCount}</div>`:''}</div>
   </div>`;
 }
 function renderPersonCard(u) {
   const isOn = u.online || onlineStatus[u.login];
+  const nameColor = u.nicknameColor ? ` style="color:${esc(u.nicknameColor)}"` : '';
   return `<div class="contact-card" data-login="${esc(u.login)}">
     <div class="contact-avatar">${avatarInner(u)}<span class="status-dot ${isOn?'online':'offline'}"></span></div>
-    <div class="contact-body"><div class="contact-name">${u.nicknameEmoji?esc(u.nicknameEmoji)+' ':''}${esc(u.nickname)}</div><div class="contact-preview">@${esc(u.login)}</div></div>
+    <div class="contact-body"><div class="contact-name"${nameColor}>${u.nicknameEmoji?esc(u.nicknameEmoji)+' ':''}${esc(u.nickname)}</div><div class="contact-preview">@${esc(u.login)}</div></div>
     <div class="contact-meta"><div class="contact-time">👤</div></div>
   </div>`;
 }
@@ -1254,6 +1305,7 @@ function showChatActions(chatId) {
   if (!c.isGroup) add('👤', t('chat.act.profile'), () => openInfoUser(c.otherLogin));
   else if (c.isAdmin) add('⚙️', t('chat.act.settings'), () => openGroupSettings(chatId));
   else add('ℹ️', t('chat.act.info'), () => openInfoChat(chatId));
+  add('📄', t('gset.export'), () => exportChatTxt(chatId));
   if (!c.isGroup || c.isAdmin) add('🧹', t('chat.act.clear'), () => clearChatById(chatId), 'danger');
   add('🗑️', t('chat.act.delete'), () => deleteChatConfirm(chatId), 'danger');
   $('chatActions').classList.add('active');
@@ -1284,7 +1336,9 @@ async function openInfoChat(chatId) {
 // ── Открытие чата ──
 function updateChatHeader(c) {
   if (!c) return;
-  $('chatName').textContent = c.name;
+  const cn = $('chatName');
+  cn.textContent = c.name;
+  cn.style.color = (!c.isGroup && c.otherUser && c.otherUser.nicknameColor) ? c.otherUser.nicknameColor : '';
   $('chatAvatar').innerHTML = c.isGroup ? (c.avatarFileId?`<img src="${esc(getAvatarUrl(c.avatarFileId))}">`:'#') : avatarInner(c.otherUser);
   updateChatStatus(c);
 }
@@ -1298,6 +1352,7 @@ async function openChat(id) {
   currentChatId = id; currentChatMeta = c; c.unreadCount = 0;
   $('chatView').classList.add('open');
   $('emojiPanel').classList.remove('active');
+  $('fmtBar').classList.remove('active');
   updateChatHeader(c);
   const draft = drafts[id];
   $('msgInput').value = (draft && typeof draft==='object' && draft.text) || (typeof draft==='string'?draft:'');
@@ -1312,11 +1367,23 @@ async function openChat(id) {
 function closeChat() {
   $('chatView').classList.remove('open');
   $('emojiPanel').classList.remove('active');
+  $('fmtBar').classList.remove('active');
   currentChatId = null; currentChatMeta = null;
   exitMultiMode(); clearFileCache(); sendWS({ type:'activeChat', payload:{ chatId:null } });
   renderContacts(); applyUI();
 }
 function clearFileCache() { for (const [,d] of fileBlobCache) { try { URL.revokeObjectURL(d.url); } catch {} } fileBlobCache.clear(); }
+
+// ── Прыжок к сообщению (ссылки / цитаты) ──
+function jumpToMessage(id) {
+  const area = $('chatMessages'); if (!area || !id) return;
+  let target = null;
+  area.querySelectorAll('.msg').forEach(el => { if (el.dataset.id === id) target = el; });
+  if (!target) { toast(t('toast.msgNotLoaded')); return; }
+  target.scrollIntoView({ behavior:'smooth', block:'center' });
+  target.classList.remove('msg-flash'); void target.offsetWidth; target.classList.add('msg-flash');
+  setTimeout(() => target.classList.remove('msg-flash'), 2200);
+}
 
 // ── Рендер сообщений ──
 function renderMessages() {
@@ -1354,7 +1421,8 @@ function renderMessages() {
       const p = arr.find(x => x.id === m.replyTo);
       if (p && !p.deleted) {
         const pv = p.type==='file'&&p.file ? t('chat.file')+' '+p.file.name : (p.text||'').replace(/\[[a-z0-9_]+\]/g,':)').slice(0,60);
-        quoteHtml = `<div class="quote">→ ${esc(p.senderName)}: ${esc(pv)}</div>`;
+        const qColor = p.senderNicknameColor ? ` style="color:${esc(p.senderNicknameColor)}"` : '';
+        quoteHtml = `<div class="quote">→ <span${qColor}>${esc(p.senderName)}</span>: ${esc(pv)}</div>`;
       }
     }
     const fwdHtml = m.forwardFrom ? `<div class="fwd-label">↪ ${esc(m.forwardFrom.name||m.forwardFrom.login)}</div>` : '';
@@ -1383,11 +1451,15 @@ function attachMsgHandlers() {
     el.addEventListener('touchend', () => clearTimeout(pressTimer));
     el.addEventListener('contextmenu', e => { e.preventDefault(); if (multiMode) toggleMultiSelect(el); else showMsgActions(el); });
     el.addEventListener('click', e => {
+      const sp = e.target.closest('.md-spoiler');
+      if (sp) { e.stopPropagation(); sp.classList.toggle('revealed'); vibrate(15); return; }
       const chip = e.target.closest('.rx-chip');
       if (chip) { e.stopPropagation(); const id = el.dataset.id; if (id) toggleReaction(id, chip.dataset.rx); return; }
       if (e.target.closest('.file-image') || e.target.closest('audio') || e.target.closest('video') || e.target.closest('a')) return;
       const mention = e.target.closest('.mention');
       if (mention) { openInfoUser(mention.dataset.user); return; }
+      const quote = e.target.closest('.quote');
+      if (quote) { const m = (messages[currentChatId]||[]).find(x => x.id === el.dataset.id); if (m && m.replyTo) jumpToMessage(m.replyTo); return; }
       if (el._suppressClick) { el._suppressClick = false; return; }
       if (multiMode) { toggleMultiSelect(el); return; }
       const now = Date.now(), lastTap = el._lastTap || 0;
@@ -1481,6 +1553,10 @@ function showMsgActions(el) {
   add('☑️', t('msg.select'), () => enterMultiMode(m.id));
   add('↩️', t('msg.reply'), () => { replyToMsg = m.id; $('msgInput').placeholder = '→ ' + (m.senderName||'') + ': ' + (m.text||t('chat.file')).slice(0,30); $('msgInput').focus(); });
   add('↪️', t('msg.forward'), () => openForwardMulti([m.id]));
+  add('🔗', t('msg.link'), () => {
+    const link = location.origin + '/?msg=' + encodeURIComponent(m.id);
+    navigator.clipboard.writeText(link).then(() => toast(t('toast.linkCopied'))).catch(() => toast(t('toast.copyFail')));
+  });
   if (isMine && !m.forwardFrom && (Date.now() - new Date(m.timestamp).getTime() < EDIT_WINDOW_MS)) add('✏️', t('msg.edit'), () => openEditMsg(m));
   if (canDel) add('🗑️', t('msg.delete'), () => { if (confirm(t('confirm.deleteMsg'))) sendWS({ type:'deleteMessage', payload:{ messageId:m.id } }); }, 'danger');
   $('msgActions').classList.add('active');
@@ -1529,6 +1605,27 @@ function insertToken(tk) {
   inp.setSelectionRange(pos, pos); inp.focus();
   if (currentChatId) { drafts[currentChatId] = { text:inp.value }; saveDrafts(); }
 }
+
+// ── Панель форматирования ✍️ ──
+function toggleFmt() { $('fmtBar').classList.toggle('active'); }
+const FMT_WRAP = { bold:['**','**'], italic:['__','__'], strike:['~~','~~'], code:['`','`'], pre:['```\n','\n```'], spoiler:['||','||'] };
+function applyFmt(kind) {
+  const w = FMT_WRAP[kind]; if (!w) return;
+  const inp = $('msgInput');
+  const s = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+  const e = inp.selectionEnd != null ? inp.selectionEnd : s;
+  const sel = inp.value.slice(s, e);
+  inp.value = (inp.value.slice(0, s) + w[0] + sel + w[1] + inp.value.slice(e)).slice(0, 2000);
+  const pos = Math.min(s + w[0].length + sel.length, 2000);
+  inp.setSelectionRange(pos, pos); inp.focus();
+  if (currentChatId) { drafts[currentChatId] = { text: inp.value }; saveDrafts(); }
+  vibrate(15);
+}
+$('fmtToggleBtn').addEventListener('click', toggleFmt);
+$('fmtBar').addEventListener('click', e => { const b = e.target.closest('.fmt-btn'); if (b) applyFmt(b.dataset.fmt); });
+
+// ВСТАВЛЯЙ SCRIPT ЧАСТЬ B СЮДА!!!
+// ═══════════ КРИСТА.NET · КЛИЕНТ v4.69 · ЧАСТЬ B ═══════════
 
 // ── Меню / аккаунты ──
 function openMenu() { $('menuPanel').classList.add('open'); renderAccountsMenu(); updateStats(); }
@@ -1625,19 +1722,26 @@ async function openDiag() {
   el.innerHTML = rows.map(([k,v]) => `<div class="diag-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
 }
 
-// ── Свой профиль: аватар, рамка, баннер, канал, статус ──
+// ── Свой профиль: аватар, рамка, ЦВЕТ НИКА, баннер, канал, статус ──
 function openProfileModal() {
   closeMenu(); if (!currentUser) return;
   pendingFrame = currentUser.avatarFrame || 'none';
   $('profileEmoji').value = currentUser.nicknameEmoji || '';
   $('profileName').value = currentUser.nickname || '';
+  $('profileNickColor').value = currentUser.nicknameColor || '#ff3b30';
   $('profileStatus').value = currentUser.status || profile.status || '';
   $$('#avatarFrameGrid .theme-btn').forEach(b => b.classList.toggle('active', b.dataset.frame === pendingFrame));
-  previewProfileAvatar();
+  previewProfileAvatar(); refreshNickColorPreview();
   applyBannerTo($('profileBannerPreview'), currentUser.bannerFileId);
   $('bannerRemoveBtn').style.display = currentUser.bannerFileId ? 'flex' : 'none';
   fillMyChannels();
   openModal('profileModal');
+}
+function refreshNickColorPreview() {
+  const pv = $('nickColorPreview'); if (!pv) return;
+  const c = $('profileNickColor').value;
+  pv.style.color = c;
+  pv.textContent = $('profileName').value.trim() || (currentUser && currentUser.nickname) || 'Ник';
 }
 function fillMyChannels() {
   const sel = $('profileChannelSelect'); if (!sel) return;
@@ -1662,22 +1766,25 @@ $('avatarFrameGrid').addEventListener('click', e => {
   previewProfileAvatar();
   vibrate(20);
 });
+$('profileNickColor').addEventListener('input', refreshNickColorPreview);
+$('profileName').addEventListener('input', refreshNickColorPreview);
 async function saveProfile() {
   if (!currentUser) return;
   const name = $('profileName').value.trim() || currentUser.login;
   const emoji = $('profileEmoji').value.trim();
+  const nickColor = $('profileNickColor').value;
   const status = $('profileStatus').value.trim().slice(0,60);
   const frame = pendingFrame != null ? pendingFrame : (currentUser.avatarFrame || 'none');
   const channelId = $('profileChannelSelect').value || null;
   try {
-    await api('/api/me', { method:'PUT', body:JSON.stringify({ nickname:name, nicknameEmoji:emoji, avatarFrame:frame, status, featuredChannelId:channelId }) });
+    await api('/api/me', { method:'PUT', body:JSON.stringify({ nickname:name, nicknameEmoji:emoji, nicknameColor:nickColor, avatarFrame:frame, status, featuredChannelId:channelId }) });
     const me = await api('/api/me');
     currentUser = me;
     localStorage.setItem('krista_user', JSON.stringify(me));
     profile.name = me.nickname; profile.emoji = me.nicknameEmoji || ''; profile.status = me.status || '';
     localStorage.setItem('krista_profile_status', profile.status);
     pendingFrame = me.avatarFrame || 'none';
-    updateMenuProfile(); previewProfileAvatar(); renderContacts();
+    updateMenuProfile(); previewProfileAvatar(); refreshNickColorPreview(); renderContacts();
     applyBannerTo($('profileBannerPreview'), me.bannerFileId);
     $('bannerRemoveBtn').style.display = me.bannerFileId ? 'flex' : 'none';
     if (currentChatMeta) updateChatHeader(currentChatMeta);
@@ -1700,7 +1807,9 @@ function updateMenuProfile() {
   if (!currentUser) return;
   applyBannerTo($('menuBanner'), currentUser.bannerFileId);
   $('menuAvatar').innerHTML = avatarInner(currentUser);
-  $('menuName').textContent = (currentUser.nicknameEmoji ? currentUser.nicknameEmoji + ' ' : '') + (currentUser.nickname || currentUser.login);
+  const mn = $('menuName');
+  mn.textContent = (currentUser.nicknameEmoji ? currentUser.nicknameEmoji + ' ' : '') + (currentUser.nickname || currentUser.login);
+  mn.style.color = currentUser.nicknameColor || '';
   $('menuLogin').textContent = '@' + currentUser.login;
   const st = $('menuStatus');
   const status = currentUser.status || profile.status || '';
@@ -1710,7 +1819,7 @@ function updateMenuProfile() {
   }
 }
 
-// ── Публичный профиль: баннер → аватар → ник → логин → статус → достижения → канал ──
+// ── Публичный профиль ──
 async function openInfoUser(login) {
   if (!login || !currentUser || login === currentUser.login) return;
   try {
@@ -1831,7 +1940,7 @@ async function openGroupSettings(chatId) {
     $('gsLeaveBtn').style.display = (!isOwner && currentUser && info.members.includes(currentUser.login))?'flex':'none';
     $('gsClearBtn').style.display = canEdit?'flex':'none';
     $('gsInviteBtn').style.display = canEdit?'flex':'none';
-    $('gsMembersList').innerHTML = info.membersInfo.map(m => `<div class="list-btn" onclick="openInfoUser('${esc(m.login)}')"><div class="acc-avatar">${avatarInner(m)}</div><div class="lbl">${esc(m.nickname)}${m.isOwner?' 👑':(m.isAdmin?' ⭐':'')}</div>${canEdit&&!m.isOwner&&currentUser&&m.login!==currentUser.login?`<button class="acc-del" onclick="event.stopPropagation();removeMember('${esc(m.login)}')">✕</button>`:''}</div>`).join('');
+    $('gsMembersList').innerHTML = info.membersInfo.map(m => `<div class="list-btn" onclick="openInfoUser('${esc(m.login)}')"><div class="acc-avatar">${avatarInner(m)}</div><div class="lbl"${m.nicknameColor?` style="color:${esc(m.nicknameColor)}"`:''}>${esc(m.nickname)}${m.isOwner?' 👑':(m.isAdmin?' ⭐':'')}</div>${canEdit&&!m.isOwner&&currentUser&&m.login!==currentUser.login?`<button class="acc-del" onclick="event.stopPropagation();removeMember('${esc(m.login)}')">✕</button>`:''}</div>`).join('');
     $('gsFlagPrivate').onchange = async () => { try { await api('/api/chats/'+gsChatId+'/flags',{method:'PUT',body:JSON.stringify({isPrivate:$('gsFlagPrivate').checked})}); loadChats(); } catch(e){ $('gsErr').textContent = e.message; } };
     openModal('groupSettingsModal');
   } catch(e){ toast(e.message); }
@@ -1848,6 +1957,27 @@ async function deleteGroup() { closeModal('groupSettingsModal'); deleteChatConfi
 async function deleteChatConfirm(id) {
   if (!id || !confirm(t('confirm.deleteChat'))) return;
   try { await api('/api/chats/'+id,{method:'DELETE'}); if (currentChatId===id) closeChat(); loadChats(); toast(t('toast.deleted')); } catch(e){ toast(e.message); }
+}
+
+// ── ЭКСПОРТ ЧАТА В TXT ──
+async function exportChatTxt(chatId) {
+  if (!chatId) return;
+  try {
+    toast(t('toast.exporting'));
+    const r = await fetch('/api/chats/' + encodeURIComponent(chatId) + '/export', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || t('err.load')); }
+    const blob = await r.blob();
+    let name = 'krista-chat.txt';
+    const cd = r.headers.get('Content-Disposition') || '';
+    const m = cd.match(/filename\*=UTF-8''([^;]+)/i);
+    if (m) { try { name = decodeURIComponent(m[1]); } catch {} }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(t('toast.exported'));
+  } catch(e){ toast(e.message); }
 }
 
 // ── Достижения ──
@@ -1968,7 +2098,7 @@ function renderFontList() {
 }
 function setFont(k) { ui.font = k; applyUI(); renderFontList(); }
 
-// ── Кроппер (баннер 16:9) ──
+// ── Кроппер ──
 let cropState = { img:null, type:null, scale:1, x:0, y:0, canvas:null, ctx:null };
 function openCropper(file, type) {
   const reader = new FileReader();
@@ -2140,6 +2270,61 @@ async function doForwardMulti(targetChatId) {
   } catch(e){ toast(e.message); }
 }
 
+// ── ДИПЛИНКИ: ?invite= / ?msg= / ?chat= / ?user= ──
+let deepLink = null;
+(function captureDeepLink() {
+  try {
+    const p = new URLSearchParams(location.search);
+    const invite = p.get('invite'), chat = p.get('chat'), user = p.get('user'), msg = p.get('msg');
+    if (invite || chat || user || msg) {
+      deepLink = { invite, chat, user, msg };
+      if (invite) localStorage.setItem('krista_pending_invite', invite);
+      history.replaceState(null, '', location.pathname);
+      if (invite && !token) setTimeout(() => toast(t('invite.loginFirst')), 800);
+    }
+  } catch {}
+})();
+async function processDeepLinks() {
+  const link = deepLink; deepLink = null;
+  let pendingInvite = null;
+  try { pendingInvite = localStorage.getItem('krista_pending_invite'); } catch {}
+  const invite = (link && link.invite) || pendingInvite;
+  const msgId = link && link.msg;
+  const chatId = link && link.chat;
+  const userLogin = link && link.user;
+  if (!invite && !msgId && !chatId && !userLogin) return;
+  try { localStorage.removeItem('krista_pending_invite'); } catch {}
+  if (invite) {
+    try {
+      const r = await api('/api/invite/' + encodeURIComponent(invite));
+      await loadChats();
+      toast(t('toast.inviteOk'));
+      if (r.chatId) openChat(r.chatId);
+    } catch (e) { toast(e.message); }
+    return;
+  }
+  if (msgId) {
+    try {
+      const r = await api('/api/messages/' + encodeURIComponent(msgId));
+      if (!r.isMember) {
+        if (r.isPrivate || !r.isGroup) { toast(t('toast.noAccess')); return; }
+        await api('/api/chats/' + r.chatId + '/join', { method:'POST' });
+      }
+      await loadChats();
+      await openChat(r.chatId);
+      jumpToMessage(msgId);
+    } catch (e) { toast(e.message); }
+    return;
+  }
+  if (chatId) {
+    await loadChats();
+    if (chats.find(c => c.id === chatId)) openChat(chatId);
+    else toast(t('toast.notFound'));
+    return;
+  }
+  if (userLogin) openInfoUser(userLogin);
+}
+
 // ── Авторизация ──
 $$('.modal-close').forEach(btn => btn.addEventListener('click', () => { const m = btn.closest('.modal'); if (m) m.classList.remove('open'); }));
 $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); }));
@@ -2189,7 +2374,7 @@ function enterApp(me) {
   $('loginScreen').classList.remove('active');
   $('app').style.display = 'flex';
   updateMenuProfile(); refreshTgState(); applyUI(); applyI18n();
-  loadChats(); connectWS();
+  loadChats(); connectWS(); processDeepLinks();
 }
 function logout() {
   if (currentUser && token) saveAccount({ login:currentUser.login, nickname:currentUser.nickname, token });
