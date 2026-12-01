@@ -1,10 +1,13 @@
-// КРИСТА.NET · server.js v4.68
+// КРИСТА.NET · server.js v4.71
 'use strict';
+
+// ═══════════ ЗАВИСИМОСТИ ═══════════
 const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
 const path = require('path');
 const crypto = require('crypto');
+const { createGzip, createDeflate } = require('zlib');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
@@ -13,6 +16,7 @@ const multer = require('multer');
 const TelegramBot = require('node-telegram-bot-api');
 const { Readable } = require('stream');
 
+// ═══════════ КОНФИГУРАЦИЯ ═══════════
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) { console.error('JWT_SECRET не задан.'); process.exit(1); }
@@ -23,42 +27,147 @@ const LOGIN_COOLDOWN = 24 * 60 * 60 * 1000;
 const MAX_MSG_LEN = 2000;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
+const DELETE_WINDOW_MS = 48 * 60 * 60 * 1000; // НОВОЕ: окно на удаление через WS
 const BASE_URL = process.env.BASE_URL || 'https://krista-4.onrender.com';
 const SUPPORT_TG = 'prikin_1';
 const ALLOWED_THEMES = ['sunset', 'classic', 'oldschool', 'watermelon'];
 const ALLOWED_FRAMES = ['none', 'devil', 'star', 'sparkle', 'vine', 'flower'];
 const ALLOWED_REACTIONS = ['yahoo', 'victory', 'tongue', 'sarcasm', 'cray2', 'facepalm'];
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const VERSION = '4.68';
+const VERSION = '4.71';
+const SLOW_QUERY_MS = 500; // порог медленного запроса
 
-const ACHIEVEMENTS = {
-  first_message:{icon:'🎯',name:'Первое слово',desc:'Отправить первое сообщение'},
-  chatter_100:{icon:'💬',name:'Болтун',desc:'100 сообщений'},
-  chatter_1000:{icon:'📢',name:'Оратор',desc:'1000 сообщений'},
-  first_group:{icon:'👥',name:'Создатель',desc:'Создать первую группу'},
-  first_channel:{icon:'📡',name:'Вещатель',desc:'Создать первый канал'},
-  theme_master:{icon:'🎨',name:'Эстет',desc:'Настроить тему'},
-  popular:{icon:'🔥',name:'Популярный',desc:'10 реакций на своих'},
-  night_owl:{icon:'🦉',name:'Полуночник',desc:'3-5 ночи'},
-  curator:{icon:'📎',name:'Куратор',desc:'5 файлов'},
-  lang_master:{icon:'🌐',name:'Языковед',desc:'Создать язык'},
-  cipher_master:{icon:'🔒',name:'Шифровальщик',desc:'Язык-шифр'},
-  veteran:{icon:'⭐',name:'Ветеран',desc:'7 дней подряд'},
-  editor:{icon:'✏️',name:'Редактор',desc:'10 правок'},
-  forwarder:{icon:'↪️',name:'Курьер',desc:'20 пересылок'},
-  group_master:{icon:'🎪',name:'Клан',desc:'5 групп'},
-  reaction_giver:{icon:'👍',name:'Реакционер',desc:'50 реакций'},
-  emoji_lover:{icon:'😊',name:'Стикерхолик',desc:'50 колобков'},
-  early_bird:{icon:'🌅',name:'Ранняя пташка',desc:'6-7 утра'},
-  marathoner:{icon:'🏃',name:'Марафонец',desc:'30 дней подряд'},
-  channel_admin:{icon:'📝',name:'Редактор канала',desc:'Пост через бота'},
-  thread_creator:{icon:'🧵',name:'Тредмейкер',desc:'Создать первую тему'},
-  thread_reply:{icon:'💬',name:'Собеседник',desc:'Ответить в тредсе'}
+// ═══════════ STRUCTURED LOGGER ═══════════
+const LOG_LEVELS = { debug: 0, info: 1, warn: 2, error: 3 };
+const LOG_LEVEL = process.env.LOG_LEVEL || 'info';
+const logger = {
+  _level: LOG_LEVELS[LOG_LEVEL] || 1,
+  _fmt(level, msg, meta = {}) {
+    const ts = new Date().toISOString();
+    const m = meta && Object.keys(meta).length ? ` ${JSON.stringify(meta)}` : '';
+    return `[${ts}] [${level.toUpperCase()}] ${msg}${m}`;
+  },
+  debug(msg, meta) { if (this._level <= 0) console.log(this._fmt('debug', msg, meta)); },
+  info(msg, meta) { if (this._level <= 1) console.log(this._fmt('info', msg, meta)); },
+  warn(msg, meta) { if (this._level <= 2) console.warn(this._fmt('warn', msg, meta)); },
+  error(msg, meta) { if (this._level <= 3) console.error(this._fmt('error', msg, meta)); }
 };
 
-let usersCol, chatsCol, messagesCol, filesCol, countersCol, tgLinksCol, botSessionsCol, foldersCol, invitesCol, threadsCol, threadPostsCol;
-const mongoClient = new MongoClient(MONGO_URI, { serverSelectionTimeoutMS: 15000, connectTimeoutMS: 15000, socketTimeoutMS: 45000 });
+// ═══════════ LRU-КЭШ С TTL ═══════════
+class TTLCache {
+  constructor(maxSize = 500, defaultTTL = 60000) {
+    this.maxSize = maxSize;
+    this.defaultTTL = defaultTTL;
+    this.store = new Map();
+    this.hits = 0;
+    this.misses = 0;
+  }
+  get(key) {
+    const entry = this.store.get(key);
+    if (!entry) { this.misses++; return undefined; }
+    if (Date.now() > entry.exp) { this.store.delete(key); this.misses++; return undefined; }
+    this.hits++;
+    return entry.value;
+  }
+  set(key, value, ttl) {
+    if (this.store.size >= this.maxSize && !this.store.has(key)) {
+      const oldest = this.store.keys().next().value;
+      this.store.delete(oldest);
+    }
+    this.store.set(key, { value, exp: Date.now() + (ttl || this.defaultTTL) });
+  }
+  del(key) { this.store.delete(key); }
+  clear() { this.store.clear(); }
+  stats() { return { size: this.store.size, hits: this.hits, misses: this.misses }; }
+  cleanup() {
+    const now = Date.now();
+    for (const [k, v] of this.store) if (now > v.exp) this.store.delete(k);
+  }
+}
+const cache = new TTLCache(500, 60000);
+setInterval(() => cache.cleanup(), 30000);
 
+// ═══════════ МЕТРИКИ (Prometheus-формат) ═══════════
+const metrics = {
+  requests: new Map(),       // method+path -> count
+  errors: new Map(),         // method+path -> count
+  latencies: [],             // последние 1000 замеров
+  wsConnections: 0,
+  wsMessagesIn: 0,
+  wsMessagesOut: 0,
+  dbQueries: 0,
+  slowQueries: 0,
+  cacheHits: 0,
+  cacheMisses: 0,
+  recordRequest(method, path, status, ms) {
+    const key = `${method} ${path}`;
+    this.requests.set(key, (this.requests.get(key) || 0) + 1);
+    if (status >= 400) this.errors.set(key, (this.errors.get(key) || 0) + 1);
+    this.latencies.push(ms);
+    if (this.latencies.length > 1000) this.latencies.shift();
+  },
+  recordDBQuery(ms) {
+    this.dbQueries++;
+    if (ms > SLOW_QUERY_MS) this.slowQueries++;
+  },
+  percentile(p) {
+    if (!this.latencies.length) return 0;
+    const sorted = [...this.latencies].sort((a, b) => a - b);
+    const idx = Math.ceil((p / 100) * sorted.length) - 1;
+    return sorted[Math.max(0, idx)];
+  },
+  format() {
+    const s = cache.stats();
+    let out = '# HELP krista_requests_total Total HTTP requests\n';
+    out += '# TYPE krista_requests_total counter\n';
+    for (const [k, v] of this.requests) out += `krista_requests_total{endpoint="${k}"} ${v}\n`;
+    out += '# HELP krista_errors_total Total HTTP errors\n';
+    out += '# TYPE krista_errors_total counter\n';
+    for (const [k, v] of this.errors) out += `krista_errors_total{endpoint="${k}"} ${v}\n`;
+    out += `# HELP krista_ws_connections Current WebSocket connections\n`;
+    out += `# TYPE krista_ws_connections gauge\n`;
+    out += `krista_ws_connections ${this.wsConnections}\n`;
+    out += `# HELP krista_ws_messages_in Total WS messages received\n`;
+    out += `# TYPE krista_ws_messages_in counter\n`;
+    out += `krista_ws_messages_in ${this.wsMessagesIn}\n`;
+    out += `# HELP krista_ws_messages_out Total WS messages sent\n`;
+    out += `# TYPE krista_ws_messages_out counter\n`;
+    out += `krista_ws_messages_out ${this.wsMessagesOut}\n`;
+    out += `# HELP krista_db_queries_total Total DB queries\n`;
+    out += `# TYPE krista_db_queries_total counter\n`;
+    out += `krista_db_queries_total ${this.dbQueries}\n`;
+    out += `# HELP krista_db_slow_queries_total DB queries over ${SLOW_QUERY_MS}ms\n`;
+    out += `# TYPE krista_db_slow_queries_total counter\n`;
+    out += `krista_db_slow_queries_total ${this.slowQueries}\n`;
+    out += `# HELP krista_cache_hits Cache hits\n`;
+    out += `# TYPE krista_cache_hits counter\n`;
+    out += `krista_cache_hits ${s.hits}\n`;
+    out += `# HELP krista_cache_misses Cache misses\n`;
+    out += `# TYPE krista_cache_misses counter\n`;
+    out += `krista_cache_misses ${s.misses}\n`;
+    out += `# HELP krista_cache_size Current cache size\n`;
+    out += `# TYPE krista_cache_size gauge\n`;
+    out += `krista_cache_size ${s.size}\n`;
+    out += `# HELP krista_latency_ms Request latency\n`;
+    out += `# TYPE krista_latency_ms summary\n`;
+    out += `krista_latency_ms{quantile="0.5"} ${this.percentile(50).toFixed(1)}\n`;
+    out += `krista_latency_ms{quantile="0.9"} ${this.percentile(90).toFixed(1)}\n`;
+    out += `krista_latency_ms{quantile="0.99"} ${this.percentile(99).toFixed(1)}\n`;
+    return out;
+  }
+};
+
+// ═══════════ КОЛЛЕКЦИИ БД ═══════════
+let usersCol, chatsCol, messagesCol, filesCol, countersCol, tgLinksCol, botSessionsCol, foldersCol, invitesCol, threadsCol, threadPostsCol;
+const mongoClient = new MongoClient(MONGO_URI, {
+  serverSelectionTimeoutMS: 15000,
+  connectTimeoutMS: 15000,
+  socketTimeoutMS: 45000,
+  maxPoolSize: 10,
+  minPoolSize: 2
+});
+
+// ═══════════ TELEGRAM BOT ═══════════
 const TG_CHAT_ID = (process.env.TG_CHAT_ID || '').trim();
 const TG_BOT_TOKEN = (process.env.TG_BOT_TOKEN || '').trim();
 let tgBot = null;
@@ -67,18 +176,22 @@ let botUsername = 'krista_bot';
 if (TG_BOT_TOKEN && TG_CHAT_ID) {
   try {
     tgBot = new TelegramBot(TG_BOT_TOKEN, { polling: true });
-    tgBot.getMe().then(me => { botUsername = me.username; console.log(`Bot: @${me.username}`); }).catch(e => console.error('getMe:', e.message));
-    tgBot.on('polling_error', e => console.warn('TG polling err:', e.message));
-    tgBot.on('message', async msg => { try { if (msg.chat.type === 'private') await handleBotPrivateMessage(msg); } catch (e) { console.warn('TG msg:', e.message); } });
-    tgBot.on('callback_query', async cb => { try { await handleCallback(cb); } catch (e) { console.warn('TG cb:', e.message); try { tgBot.answerCallbackQuery(cb.id); } catch {} } });
-  } catch (e) { console.error('Telegram init:', e.message); }
+    tgBot.getMe().then(me => { botUsername = me.username; logger.info(`Bot: @${me.username}`); }).catch(e => logger.error('getMe:', { err: e.message }));
+    tgBot.on('polling_error', e => logger.warn('TG polling err:', { err: e.message }));
+    tgBot.on('message', async msg => { try { if (msg.chat.type === 'private') await handleBotPrivateMessage(msg); } catch (e) { logger.warn('TG msg:', { err: e.message }); } });
+    tgBot.on('callback_query', async cb => { try { await handleCallback(cb); } catch (e) { logger.warn('TG cb:', { err: e.message }); try { tgBot.answerCallbackQuery(cb.id); } catch {} } });
+  } catch (e) { logger.error('Telegram init:', { err: e.message }); }
 }
+
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE_SIZE } });
 
+// ═══════════ ПОДКЛЮЧЕНИЕ К БД С RETRY ═══════════
 async function connectDB() {
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  const maxAttempts = 5;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const t0 = Date.now();
     try {
-      console.log(`MongoDB: ${attempt}/5...`);
+      logger.info(`MongoDB: attempt ${attempt}/${maxAttempts}...`);
       await mongoClient.connect();
       const db = mongoClient.db(DB_NAME);
       usersCol = db.collection('users'); chatsCol = db.collection('chats'); messagesCol = db.collection('messages');
@@ -87,34 +200,56 @@ async function connectDB() {
       foldersCol = db.collection('folders'); invitesCol = db.collection('invites');
       threadsCol = db.collection('threads'); threadPostsCol = db.collection('thread_posts');
 
-      await usersCol.createIndex({ login: 1 }, { unique: true, sparse: true }).catch(() => {});
-      await usersCol.createIndex({ tgChatId: 1 }, { sparse: true }).catch(() => {});
-      await chatsCol.createIndex({ login: 1 }, { unique: true, sparse: true }).catch(() => {});
-      await chatsCol.createIndex({ members: 1 }).catch(() => {});
-      await messagesCol.createIndex({ chatId: 1, timestamp: 1 }).catch(() => {});
-      await messagesCol.createIndex({ sender: 1 }).catch(() => {});
-      await messagesCol.createIndex({ sender: 1, deleted: 1 }).catch(() => {});
-      await messagesCol.createIndex({ chatId: 1, readBy: 1 }).catch(() => {});
-      await messagesCol.createIndex({ fileId: 1 }, { sparse: true }).catch(() => {});
-      await filesCol.createIndex({ uploader: 1 }).catch(() => {});
-      await foldersCol.createIndex({ owner: 1 }).catch(() => {});
-      await foldersCol.createIndex({ owner: 1, system: 1, filter: 1 }, { unique: true, partialFilterExpression: { system: true } }).catch(() => {});
-      await tgLinksCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch(() => {});
-      await botSessionsCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch(() => {});
-      await invitesCol.createIndex({ code: 1 }, { unique: true, sparse: true }).catch(() => {});
-      await invitesCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }).catch(() => {});
-      await threadsCol.createIndex({ createdAt: -1 }).catch(() => {});
-      await threadPostsCol.createIndex({ threadId: 1, createdAt: 1 }).catch(() => {});
-
-      console.log('MongoDB подключена');
+      await ensureIndexes();
+      logger.info(`MongoDB connected in ${Date.now() - t0}ms`);
       await migrate();
       return;
-    } catch (err) { console.error(err.message); if (attempt >= 5) process.exit(1); await new Promise(r => setTimeout(r, 3000)); }
+    } catch (err) {
+      logger.error(`MongoDB attempt ${attempt} failed: ${err.message}`);
+      if (attempt >= maxAttempts) {
+        logger.error('MongoDB: giving up');
+        process.exit(1);
+      }
+      await new Promise(r => setTimeout(r, 3000 * attempt));
+    }
   }
 }
 
+// ═══════════ ИНДЕКСЫ (оптимизированные) ═══════════
+async function ensureIndexes() {
+  const t0 = Date.now();
+  try {
+    await Promise.all([
+      usersCol.createIndex({ login: 1 }, { unique: true, sparse: true }),
+      usersCol.createIndex({ tgChatId: 1 }, { sparse: true }),
+      usersCol.createIndex({ 'achievements.id': 1 }),
+      chatsCol.createIndex({ login: 1 }, { unique: true, sparse: true }),
+      chatsCol.createIndex({ members: 1 }),
+      chatsCol.createIndex({ type: 1, isChannel: 1 }),
+      messagesCol.createIndex({ chatId: 1, timestamp: -1 }),
+      messagesCol.createIndex({ sender: 1, deleted: 1 }),
+      messagesCol.createIndex({ chatId: 1, readBy: 1 }),
+      messagesCol.createIndex({ fileId: 1 }, { sparse: true }),
+      messagesCol.createIndex({ clientId: 1 }, { sparse: true }),
+      filesCol.createIndex({ uploader: 1 }),
+      filesCol.createIndex({ purpose: 1 }),
+      foldersCol.createIndex({ owner: 1 }),
+      foldersCol.createIndex({ owner: 1, system: 1, filter: 1 }, { unique: true, partialFilterExpression: { system: true } }),
+      tgLinksCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      botSessionsCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      invitesCol.createIndex({ code: 1 }, { unique: true, sparse: true }),
+      invitesCol.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      threadsCol.createIndex({ createdAt: -1 }),
+      threadPostsCol.createIndex({ threadId: 1, createdAt: 1 })
+    ]);
+    logger.info(`Indexes ensured in ${Date.now() - t0}ms`);
+  } catch (e) {
+    logger.error('ensureIndexes failed:', { err: e.message });
+  }
+}
+
+// ═══════════ МИГРАЦИИ ═══════════
 async function migrate() {
-  const db = mongoClient.db(DB_NAME);
   try {
     const f440 = await countersCol.findOne({ _id: 'fixed_users_v440' });
     if (!f440) {
@@ -131,22 +266,29 @@ async function migrate() {
     if (!m463) {
       await usersCol.updateMany({ theme: { $in: ['win7', 'legacy'] } }, { $set: { theme: 'sunset' } });
       await countersCol.updateOne({ _id: 'migrated_v463' }, { $set: { value: 1, date: new Date().toISOString() } }, { upsert: true });
-      console.log('Миграция v4.63 завершена');
     }
     const m464 = await countersCol.findOne({ _id: 'migrated_v464' });
     if (!m464) {
       await countersCol.updateOne({ _id: 'migrated_v464' }, { $set: { value: 1, date: new Date().toISOString() } }, { upsert: true });
-      console.log('Миграция v4.64 завершена');
     }
     const m468 = await countersCol.findOne({ _id: 'migrated_v468' });
     if (!m468) {
-      // v4.68 — баннеры/статус/канал: поля опциональные, структура не ломается
       await countersCol.updateOne({ _id: 'migrated_v468' }, { $set: { value: 1, date: new Date().toISOString() } }, { upsert: true });
-      console.log('Миграция v4.68 завершена');
     }
-  } catch (e) { console.error('Миграция:', e); }
+    const m471 = await countersCol.findOne({ _id: 'migrated_v471' });
+    if (!m471) {
+      // v4.71: добавляем поля по умолчанию для старых юзеров
+      await usersCol.updateMany({ status: { $exists: false } }, { $set: { status: '' } });
+      await usersCol.updateMany({ bannerFileId: { $exists: false } }, { $set: { bannerFileId: null } });
+      await usersCol.updateMany({ featuredChannelId: { $exists: false } }, { $set: { featuredChannelId: null } });
+      await usersCol.updateMany({ nicknameColor: { $exists: false } }, { $set: { nicknameColor: '#ff3b30' } });
+      await countersCol.updateOne({ _id: 'migrated_v471' }, { $set: { value: 1, date: new Date().toISOString() } }, { upsert: true });
+      logger.info('Migration v4.71 completed');
+    }
+  } catch (e) { logger.error('Миграция:', { err: e.message }); }
 }
 
+// ═══════════ УТИЛИТЫ ═══════════
 const generateToken = (login, version = 0) => jwt.sign({ login, v: version }, JWT_SECRET, { expiresIn: '30d' });
 const verifyToken = t => { try { return jwt.verify(t, JWT_SECRET); } catch { return null; } };
 const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -179,7 +321,7 @@ async function unlockAchievement(login, achId) {
     if (r.modifiedCount === 0) return null;
     sendToUser(login, { type: 'achievementUnlocked', payload: { id: achId, meta: ACHIEVEMENTS[achId], unlockedAt: entry.unlockedAt } });
     return entry;
-  } catch (e) { console.warn('ach:', e.message); return null; }
+  } catch (e) { logger.warn('ach:', { err: e.message }); return null; }
 }
 
 async function recordLoginDay(login) {
@@ -205,6 +347,33 @@ async function recordLoginDay(login) {
   } catch {}
 }
 
+// ═══════════ ДОСТИЖЕНИЯ ═══════════
+const ACHIEVEMENTS = {
+  first_message:{icon:'🎯',name:'Первое слово',desc:'Отправить первое сообщение'},
+  chatter_100:{icon:'💬',name:'Болтун',desc:'100 сообщений'},
+  chatter_1000:{icon:'📢',name:'Оратор',desc:'1000 сообщений'},
+  first_group:{icon:'👥',name:'Создатель',desc:'Создать первую группу'},
+  first_channel:{icon:'📡',name:'Вещатель',desc:'Создать первый канал'},
+  theme_master:{icon:'🎨',name:'Эстет',desc:'Настроить тему'},
+  popular:{icon:'🔥',name:'Популярный',desc:'10 реакций на своих'},
+  night_owl:{icon:'🦉',name:'Полуночник',desc:'3-5 ночи'},
+  curator:{icon:'📎',name:'Куратор',desc:'5 файлов'},
+  lang_master:{icon:'🌐',name:'Языковед',desc:'Создать язык'},
+  cipher_master:{icon:'🔒',name:'Шифровальщик',desc:'Язык-шифр'},
+  veteran:{icon:'⭐',name:'Ветеран',desc:'7 дней подряд'},
+  editor:{icon:'✏️',name:'Редактор',desc:'10 правок'},
+  forwarder:{icon:'↪️',name:'Курьер',desc:'20 пересылок'},
+  group_master:{icon:'🎪',name:'Клан',desc:'5 групп'},
+  reaction_giver:{icon:'👍',name:'Реакционер',desc:'50 реакций'},
+  emoji_lover:{icon:'😊',name:'Стикерхолик',desc:'50 колобков'},
+  early_bird:{icon:'🌅',name:'Ранняя пташка',desc:'6-7 утра'},
+  marathoner:{icon:'🏃',name:'Марафонец',desc:'30 дней подряд'},
+  channel_admin:{icon:'📝',name:'Редактор канала',desc:'Пост через бота'},
+  thread_creator:{icon:'🧵',name:'Тредмейкер',desc:'Создать первую тему'},
+  thread_reply:{icon:'💬',name:'Собеседник',desc:'Ответить в тредсе'}
+};
+
+// ═══════════ ПУБЛИЧНЫЕ ПРОЕКЦИИ ═══════════
 function pubUser(doc) {
   if (!doc) return null;
   return {
@@ -294,20 +463,97 @@ async function updateChatLastMessage(chatId) {
     } else {
       await chatsCol.updateOne({ _id: chatId }, { $unset: { lastMessage: '' } });
     }
-  } catch (e) { console.warn('updateLastMessage:', e.message); }
+  } catch (e) { logger.warn('updateLastMessage:', { err: e.message }); }
 }
 
+// ═══════════ EXPRESS APP ═══════════
 const app = express();
 const server = http.createServer(app);
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '512kb' }));
-app.use(express.static(path.join(__dirname, 'public'), { setHeaders: (res, p) => { if (!p.endsWith('.html')) res.setHeader('Cache-Control', 'public, max-age=3600'); } }));
 
-const h = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(e => {
-  console.error('Handler:', req.method, req.path, e.message);
-  if (!res.headersSent) res.status(500).json({ error: 'Ошибка сервера' });
+// Security headers (вместо helmet — вручную, без зависимости)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
 });
 
+// Gzip сжатие (вручную через zlib)
+app.use((req, res, next) => {
+  const accept = req.headers['accept-encoding'] || '';
+  if (!accept.includes('gzip') || req.url.startsWith('/api/file/')) return next();
+  const gzip = createGzip();
+  const originalWrite = res.write.bind(res);
+  const originalEnd = res.end.bind(res);
+  let wroteHeader = false;
+  res.write = (chunk, enc, cb) => {
+    if (!wroteHeader) {
+      wroteHeader = true;
+      res.setHeader('Content-Encoding', 'gzip');
+      res.removeHeader('Content-Length');
+    }
+    return gzip.write(chunk, enc, cb);
+  };
+  res.end = (chunk, enc, cb) => {
+    if (!wroteHeader && chunk) {
+      wroteHeader = true;
+      res.setHeader('Content-Encoding', 'gzip');
+      res.removeHeader('Content-Length');
+    }
+    if (chunk) gzip.write(chunk, enc);
+    gzip.end(cb);
+  };
+  gzip.pipe({
+    write: (chunk) => originalWrite(chunk),
+    end: () => originalEnd()
+  });
+  next();
+});
+
+// Статика с кэшем
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: (res, p) => {
+    if (!p.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    } else {
+      res.setHeader('Cache-Control', 'no-store, must-revalidate');
+    }
+  }
+}));
+
+// Handler wrapper с метриками и slow-query detection
+const h = fn => (req, res, next) => {
+  const t0 = Date.now();
+  Promise.resolve(fn(req, res, next)).catch(e => {
+    logger.error('Handler error:', { method: req.method, path: req.path, err: e.message });
+    if (!res.headersSent) res.status(500).json({ error: 'Ошибка сервера' });
+  }).finally(() => {
+    const ms = Date.now() - t0;
+    metrics.recordRequest(req.method, req.path, res.statusCode, ms);
+    if (ms > SLOW_QUERY_MS) {
+      logger.warn('Slow request:', { method: req.method, path: req.path, ms });
+    }
+  });
+};
+
+// Middleware для подсчёта DB-запросов (обёртка над коллекциями)
+function trackDB(col, method) {
+  const orig = col[method].bind(col);
+  return function(...args) {
+    const t0 = Date.now();
+    metrics.dbQueries++;
+    return Promise.resolve(orig(...args)).then(r => {
+      const ms = Date.now() - t0;
+      if (ms > SLOW_QUERY_MS) metrics.slowQueries++;
+      return r;
+    });
+  };
+}
+
+// ═══════════ AUTH MIDDLEWARE ═══════════
 async function authMw(req, res, next) {
   let auth = req.headers.authorization;
   if ((!auth || !auth.startsWith('Bearer ')) && req.query.token) auth = 'Bearer ' + req.query.token;
@@ -335,15 +581,19 @@ function requireChatAdmin(req, res, next) {
   next();
 }
 
-// === KOLOBOK ===
+// ═══════════ KOLOBOK (с кэшем) ═══════════
 const KOLOBOK_CACHE = new Map();
 const KOLOBOK_TTL = 24 * 60 * 60 * 1000;
 app.get('/api/kolobok/:name', h(async (req, res) => {
-  const name = String(req.params.name || '').replace(/[^a-z0-9_]/gi, '').slice(0, 40);
+  const name = String(req.params.name || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40);
   if (!name) return res.status(400).send('bad name');
   const now = Date.now();
   const cached = KOLOBOK_CACHE.get(name);
-  if (cached && now - cached.at < KOLOBOK_TTL) { res.setHeader('Content-Type', cached.type); res.setHeader('Cache-Control', 'public, max-age=86400'); return res.send(cached.buf); }
+  if (cached && now - cached.at < KOLOBOK_TTL) {
+    res.setHeader('Content-Type', cached.type);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(cached.buf);
+  }
   const url = `https://kolobok.us/smiles/standart/${name}.gif`;
   const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Referer': 'https://kolobok.us/' } });
   if (!r.ok) return res.status(404).send('not found');
@@ -351,12 +601,15 @@ app.get('/api/kolobok/:name', h(async (req, res) => {
   const type = r.headers.get('content-type') || 'image/gif';
   KOLOBOK_CACHE.set(name, { buf, type, at: now });
   if (KOLOBOK_CACHE.size > 300) KOLOBOK_CACHE.delete(KOLOBOK_CACHE.keys().next().value);
-  res.setHeader('Content-Type', type); res.setHeader('Cache-Control', 'public, max-age=86400'); res.send(buf);
+  res.setHeader('Content-Type', type);
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.send(buf);
 }));
 
-// === RATE LIMITS ===
+// ═══════════ RATE LIMITS ═══════════
 const loginAttempts = new Map(), wsRate = new Map(), tgLinkAttempts = new Map(), startAttempts = new Map();
 const registerAttempts = new Map(), uploadAttempts = new Map(), exportAttempts = new Map(), batchFwdAttempts = new Map();
+const meUpdateAttempts = new Map(); // НОВОЕ: rate limit на /api/me PUT
 
 function rateLimited(map, key, max, windowMs) {
   const now = Date.now();
@@ -383,9 +636,29 @@ setInterval(() => {
   for (const [k, v] of uploadAttempts) if (now - v.first > 60000) uploadAttempts.delete(k);
   for (const [k, v] of exportAttempts) if (now - v.first > 60000) exportAttempts.delete(k);
   for (const [k, v] of batchFwdAttempts) if (now - v.first > 60000) batchFwdAttempts.delete(k);
+  for (const [k, v] of meUpdateAttempts) if (now - v.first > 60000) meUpdateAttempts.delete(k);
 }, 300000);
 
-// === AUTH ===
+// ═══════════ HEALTH CHECK ═══════════
+app.get('/health', (req, res) => {
+  const dbOk = mongoClient.topology?.isConnected?.() ?? false;
+  const status = dbOk ? 'ok' : 'degraded';
+  const code = dbOk ? 200 : 503;
+  res.status(code).json({
+    status, version: VERSION, uptime: process.uptime(),
+    db: dbOk ? 'connected' : 'disconnected',
+    ws: clients ? clients.size : 0,
+    memory: process.memoryUsage().heapUsed / 1024 / 1024
+  });
+});
+
+// ═══════════ METRICS (Prometheus) ═══════════
+app.get('/metrics', (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  res.send(metrics.format());
+});
+
+// ═══════════ AUTH ROUTES ═══════════
 app.post('/api/register', h(async (req, res) => {
   const ip = req.ip || 'unknown';
   if (rateLimited(registerAttempts, ip, 5, 3600000)) return res.status(429).json({ error: 'Слишком много регистраций. Попробуйте позже.' });
@@ -401,7 +674,8 @@ app.post('/api/register', h(async (req, res) => {
   await usersCol.insertOne({
     login, password: await bcrypt.hash(password, 10), nickname: nickname.trim(),
     accentColor: '#ff3b30', nicknameColor: '#ff3b30', nicknameEmoji: '',
-    avatarFileId: null, tgChatId: null, loginChangeableAt: null,
+    avatarFileId: null, bannerFileId: null, featuredChannelId: null, status: '',
+    tgChatId: null, loginChangeableAt: null,
     mutedUntil: null, dailyDigest: true, theme: 'sunset',
     pinnedChats: [], archivedChats: [], mutedChats: {}, searchHistory: [],
     achievements: [], loginDays: [now.slice(0, 10)], avatarFrame: 'none',
@@ -421,16 +695,25 @@ app.post('/api/login', h(async (req, res) => {
   }
   await usersCol.updateOne({ login: user.login }, { $set: { lastSeen: new Date().toISOString() } });
   await recordLoginDay(user.login);
+  // Инвалидируем кэш профиля
+  cache.del('user:' + user.login);
   res.json({ success: true, login: user.login, nickname: user.nickname, token: generateToken(user.login, user.tokenVersion || 0) });
 }));
 
 app.get('/api/me', authMw, h(async (req, res) => {
+  // Кэш на 30 секунд
+  const cached = cache.get('user:' + req.userLogin);
+  if (cached) return res.json(cached);
   const user = await usersCol.findOne({ login: req.userLogin });
   if (!user) return res.status(404).json({ error: 'Не найден' });
-  res.json(pubUser(user));
+  const pub = pubUser(user);
+  cache.set('user:' + req.userLogin, pub, 30000);
+  res.json(pub);
 }));
 
 app.put('/api/me', authMw, h(async (req, res) => {
+  // Rate limit на смену данных (10 раз в минуту)
+  if (rateLimited(meUpdateAttempts, req.userLogin, 10, 60000)) return res.status(429).json({ error: 'Слишком часто. Подождите минуту.' });
   const b = req.body || {};
   const user = await usersCol.findOne({ login: req.userLogin });
   if (!user) return res.status(404).json({ error: 'Не найден' });
@@ -488,6 +771,7 @@ app.put('/api/me', authMw, h(async (req, res) => {
   const newVersion = bumpToken ? (user.tokenVersion || 0) + 1 : (user.tokenVersion || 0);
   if (bumpToken) up.tokenVersion = newVersion;
   await usersCol.updateOne({ login: req.userLogin }, { $set: up });
+  cache.del('user:' + req.userLogin);
   if (newLogin) {
     const old = req.userLogin;
     await Promise.all([
@@ -510,10 +794,12 @@ app.put('/api/me', authMw, h(async (req, res) => {
     const oldSet = clients.get(old);
     if (oldSet) { clients.delete(old); clients.set(newLogin, oldSet); for (const ws of oldSet) ws.login = newLogin; }
     const fresh = await usersCol.findOne({ login: newLogin });
+    cache.del('user:' + newLogin);
     broadcast({ type: 'userUpdated', payload: pubUserShort(fresh) });
     return res.json({ success: true, newLogin, newToken: generateToken(newLogin, newVersion) });
   }
   const fresh = await usersCol.findOne({ login: req.userLogin });
+  cache.set('user:' + req.userLogin, pubUser(fresh), 30000);
   broadcast({ type: 'userUpdated', payload: pubUserShort(fresh) });
   if (bumpToken) return res.json({ success: true, newToken: generateToken(req.userLogin, newVersion) });
   res.json({ success: true });
@@ -534,11 +820,13 @@ app.delete('/api/me', authMw, h(async (req, res) => {
   await filesCol.deleteMany({ uploader: login }).catch(() => {});
   await foldersCol.deleteMany({ owner: login });
   await usersCol.deleteOne({ login });
+  cache.del('user:' + login);
   res.json({ success: true });
 }));
 
 app.post('/api/me/achievements/reset', authMw, h(async (req, res) => {
   await usersCol.updateOne({ login: req.userLogin }, { $set: { achievements: [] } });
+  cache.del('user:' + req.userLogin);
   res.json({ success: true });
 }));
 
@@ -552,9 +840,14 @@ app.post('/api/me/achievement/:id', authMw, h(async (req, res) => {
 app.get('/api/users/:login', authMw, h(async (req, res) => {
   const login = String(req.params.login || '').trim();
   if (!login) return res.status(400).json({ error: 'Логин обязателен' });
+  // Кэш на 15 секунд
+  const cached = cache.get('userpub:' + login);
+  if (cached) return res.json(cached);
   const user = await usersCol.findOne({ login: { $regex: new RegExp('^' + escRe(login) + '$', 'i') } });
   if (!user) return res.status(404).json({ error: 'Не найден' });
-  res.json({ ...pubUserShort(user), online: isOnline(user.login), lastSeen: user.lastSeen || null, achievements: user.achievements || [] });
+  const pub = { ...pubUserShort(user), online: isOnline(user.login), lastSeen: user.lastSeen || null, achievements: user.achievements || [] };
+  cache.set('userpub:' + login, pub, 15000);
+  res.json(pub);
 }));
 
 app.get('/api/search', authMw, h(async (req, res) => {
@@ -595,13 +888,18 @@ app.delete('/api/search-history/:index', authMw, h(async (req, res) => {
 }));
 
 app.get('/api/stats', authMw, h(async (req, res) => {
+  // Кэш на 10 секунд
+  const cached = cache.get('stats');
+  if (cached) return res.json(cached);
   const [accounts, chats, channels, messages] = await Promise.all([
     usersCol.countDocuments({}),
     chatsCol.countDocuments({ type: 'group', isChannel: { $ne: true } }),
     chatsCol.countDocuments({ isChannel: true }),
     messagesCol.countDocuments({ deleted: { $ne: true } })
   ]);
-  res.json({ accounts, chats, channels, messages, online: clients.size });
+  const result = { accounts, chats, channels, messages, online: clients.size };
+  cache.set('stats', result, 10000);
+  res.json(result);
 }));
 app.get('/api/achievements', authMw, h(async (req, res) => {
   const u = await usersCol.findOne({ login: req.userLogin });
@@ -613,7 +911,7 @@ app.get('/api/achievements', authMw, h(async (req, res) => {
   res.json({ all, unlocked: unlocked.length, total: all.length });
 }));
 
-// === FOLDERS ===
+// ═══════════ FOLDERS ═══════════
 const DEFAULT_FOLDERS = [
   { name: 'Непрочитанные', icon: '🔴', system: true, filter: 'unread', open: true, order: 0 },
   { name: 'Онлайн', icon: '🟢', system: true, filter: 'online', open: true, order: 1 },
@@ -622,7 +920,7 @@ const DEFAULT_FOLDERS = [
 async function ensureDefaultFolders(login) {
   for (const f of DEFAULT_FOLDERS) {
     try { await foldersCol.updateOne({ owner: login, system: true, filter: f.filter }, { $setOnInsert: { _id: uuidv4(), owner: login, name: f.name, icon: f.icon, system: true, filter: f.filter, open: !!f.open, order: f.order || 50, chatIds: [], createdAt: new Date().toISOString() } }, { upsert: true }); }
-    catch (e) { if (e.code !== 11000) console.warn('ensureDefaultFolders:', e.message); }
+    catch (e) { if (e.code !== 11000) logger.warn('ensureDefaultFolders:', { err: e.message }); }
   }
 }
 const pubFolder = f => f ? { id: f._id, name: f.name, icon: f.icon, system: !!f.system, filter: f.filter || null, open: !!f.open, order: f.order || 0, chatIds: f.chatIds || [] } : null;
@@ -674,7 +972,8 @@ app.delete('/api/folders/:id/chats/:chatId', authMw, h(async (req, res) => {
   res.json({ success: true });
 }));
 
-// === CHATS ===
+// ВСТАВЛЯЙ СЕРВЕР ЧАСТЬ 2 СЮДА!!!
+// ═══════════ CHATS ═══════════
 app.post('/api/chats/:chatId/archive', authMw, h(async (req, res) => {
   const { archived } = req.body || {};
   if (archived) await usersCol.updateOne({ login: req.userLogin }, { $addToSet: { archivedChats: req.params.chatId } });
@@ -683,6 +982,9 @@ app.post('/api/chats/:chatId/archive', authMw, h(async (req, res) => {
 }));
 
 app.get('/api/chats', authMw, h(async (req, res) => {
+  // Кэш на 15 секунд
+  const cached = cache.get('chats:' + req.userLogin);
+  if (cached) return res.json(cached);
   const me = await usersCol.findOne({ login: req.userLogin });
   if (!me) return res.status(404).json({ error: 'Не найден' });
   const myChats = await chatsCol.find({ members: req.userLogin }).toArray();
@@ -740,6 +1042,7 @@ app.get('/api/chats', authMw, h(async (req, res) => {
     };
   });
   result.sort((a, b) => { if (a.pinned !== b.pinned) return a.pinned ? -1 : 1; return new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0); });
+  cache.set('chats:' + req.userLogin, result, 15000);
   res.json(result);
 }));
 
@@ -752,6 +1055,7 @@ app.post('/api/chats/:chatId/pin', authMw, h(async (req, res) => {
   const isPinned = pinned.includes(chatId);
   if (isPinned) await usersCol.updateOne({ login: req.userLogin }, { $pull: { pinnedChats: chatId } });
   else { if (pinned.length >= 5) return res.status(400).json({ error: 'Максимум 5' }); await usersCol.updateOne({ login: req.userLogin }, { $addToSet: { pinnedChats: chatId } }); }
+  cache.del('chats:' + req.userLogin);
   res.json({ success: true, pinned: !isPinned });
 }));
 
@@ -760,10 +1064,11 @@ app.post('/api/chats/:chatId/mute', authMw, h(async (req, res) => {
   const chat = await chatsCol.findOne({ _id: chatId, members: req.userLogin });
   if (!chat) return res.status(404).json({ error: 'Не найдено' });
   const hours = parseInt(req.body?.hours) || 0;
-  if (hours <= 0) { await usersCol.updateOne({ login: req.userLogin }, { $unset: { [`mutedChats.${chatId}`]: '' } }); return res.json({ success: true, muted: false }); }
+  if (hours <= 0) { await usersCol.updateOne({ login: req.userLogin }, { $unset: { [`mutedChats.${chatId}`]: '' } }); cache.del('chats:' + req.userLogin); return res.json({ success: true, muted: false }); }
   if (hours > 8760) return res.status(400).json({ error: 'Слишком долго' });
   const until = new Date(Date.now() + hours * 3600000).toISOString();
   await usersCol.updateOne({ login: req.userLogin }, { $set: { [`mutedChats.${chatId}`]: until } });
+  cache.del('chats:' + req.userLogin);
   res.json({ success: true, muted: true, until });
 }));
 
@@ -779,6 +1084,8 @@ app.post('/api/chats', authMw, h(async (req, res) => {
   const now = new Date().toISOString();
   await chatsCol.insertOne({ _id: id, type: 'dialog', members: [req.userLogin, other.login], admins: [], owner: null, createdAt: now, updatedAt: now });
   sendToUser(other.login, { type: 'chatCreated', payload: { chatId: id } });
+  cache.del('chats:' + req.userLogin);
+  cache.del('chats:' + other.login);
   res.status(201).json({ success: true, chatId: id });
 }));
 
@@ -801,6 +1108,7 @@ app.post('/api/groups', authMw, h(async (req, res) => {
   try { const cnt = await chatsCol.countDocuments({ type: 'group', isChannel: { $ne: true }, members: req.userLogin }); if (cnt >= 5) unlockAchievement(req.userLogin, 'group_master'); } catch {}
   const payload = { type: 'chatCreated', payload: { chatId: id } };
   allMembers.forEach(u => sendToUser(u, payload));
+  cache.del('chats:' + req.userLogin);
   res.status(201).json({ success: true, chatId: id, login });
 }));
 
@@ -828,6 +1136,7 @@ app.post('/api/chats/:chatId/join', authMw, h(async (req, res) => {
   const out = { type: 'memberAdded', payload: { chatId: chat._id, login: req.userLogin } };
   [...chat.members, req.userLogin].forEach(u => sendToUser(u, out));
   try { const cnt = await chatsCol.countDocuments({ type: 'group', isChannel: { $ne: true }, members: req.userLogin }); if (cnt >= 5) unlockAchievement(req.userLogin, 'group_master'); } catch {}
+  cache.del('chats:' + req.userLogin);
   res.json({ success: true });
 }));
 
@@ -839,6 +1148,7 @@ app.post('/api/chats/:chatId/leave', authMw, h(async (req, res) => {
   await chatsCol.updateOne({ _id: chat._id }, { $pull: { members: req.userLogin, admins: req.userLogin }, $set: { updatedAt: new Date().toISOString() } });
   const out = { type: 'memberRemoved', payload: { chatId: chat._id, login: req.userLogin } };
   chat.members.forEach(u => sendToUser(u, out));
+  cache.del('chats:' + req.userLogin);
   res.json({ success: true });
 }));
 
@@ -855,6 +1165,7 @@ app.delete('/api/chats/:chatId', authMw, h(async (req, res) => {
   await foldersCol.updateMany({ owner: req.userLogin }, { $pull: { chatIds: chat._id } });
   const out = { type: 'chatDeleted', payload: { chatId: chat._id } };
   chat.members.forEach(u => sendToUser(u, out));
+  chat.members.forEach(u => cache.del('chats:' + u));
   res.json({ success: true });
 }));
 
@@ -867,6 +1178,7 @@ app.delete('/api/chats/:chatId/messages', authMw, requireChatMember, h(async (re
   await chatsCol.updateOne({ _id: req.chat._id }, { $set: { updatedAt: new Date().toISOString() }, $unset: { lastMessage: '' } });
   const out = { type: 'chatCleared', payload: { chatId: req.chat._id } };
   req.chat.members.forEach(u => sendToUser(u, out));
+  req.chat.members.forEach(u => cache.del('chats:' + u));
   res.json({ success: true });
 }));
 
@@ -948,6 +1260,7 @@ app.get('/api/invite/:code', authMw, h(async (req, res) => {
     const out = { type: 'memberAdded', payload: { chatId: chat._id, login: req.userLogin } };
     [...chat.members, req.userLogin].forEach(u => sendToUser(u, out));
     try { const cnt = await chatsCol.countDocuments({ type: 'group', isChannel: { $ne: true }, members: req.userLogin }); if (cnt >= 5) unlockAchievement(req.userLogin, 'group_master'); } catch {}
+    cache.del('chats:' + req.userLogin);
   }
   res.json({ success: true, chatId: chat._id, name: chat.name });
 }));
@@ -958,6 +1271,7 @@ app.put('/api/chats/:chatId/name', authMw, requireChatMember, requireChatAdmin, 
   await chatsCol.updateOne({ _id: req.chat._id }, { $set: { name: name.trim(), updatedAt: new Date().toISOString() } });
   const out = { type: 'chatRenamed', payload: { chatId: req.chat._id, name: name.trim() } };
   req.chat.members.forEach(u => sendToUser(u, out));
+  req.chat.members.forEach(u => cache.del('chats:' + u));
   res.json({ success: true });
 }));
 
@@ -1006,6 +1320,7 @@ app.post('/api/chats/:chatId/members', authMw, requireChatMember, requireChatAdm
   await chatsCol.updateOne({ _id: req.chat._id }, { $push: { members: user.login }, $set: { updatedAt: new Date().toISOString() } });
   const out = { type: 'memberAdded', payload: { chatId: req.chat._id, login: user.login, nickname: user.nickname } };
   [...req.chat.members, user.login].forEach(u => sendToUser(u, out));
+  cache.del('chats:' + user.login);
   res.json({ success: true });
 }));
 
@@ -1020,9 +1335,17 @@ app.put('/api/chats/:chatId/members/:login/admin', authMw, requireChatMember, re
   res.json({ success: true, isAdmin: !isAdmin });
 }));
 
-// === MESSAGES ===
+// ═══════════ MESSAGES (с пагинацией) ═══════════
 app.get('/api/chats/:chatId/messages', authMw, requireChatMember, h(async (req, res) => {
-  const msgs = await messagesCol.find({ chatId: req.chat._id, deleted: { $ne: true } }).sort({ timestamp: -1 }).limit(500).toArray();
+  // ПАГИНАЦИЯ: ?before=<id>&limit=<n>
+  const limit = Math.min(parseInt(req.query.limit) || 100, 100);
+  const before = req.query.before;
+  const query = { chatId: req.chat._id, deleted: { $ne: true } };
+  if (before) {
+    const beforeMsg = await messagesCol.findOne({ _id: before });
+    if (beforeMsg) query.timestamp = { $lt: beforeMsg.timestamp };
+  }
+  const msgs = await messagesCol.find(query).sort({ timestamp: -1 }).limit(limit).toArray();
   msgs.reverse();
   await usersCol.updateOne({ login: req.userLogin }, { $set: { lastSeen: new Date().toISOString() } });
   await markReadForUser(req.chat._id, req.userLogin, msgs);
@@ -1038,7 +1361,7 @@ async function markReadForUser(chatId, login, msgs) {
     const bySender = {};
     toUpdate.forEach(m => { bySender[m.sender] = bySender[m.sender] || []; bySender[m.sender].push(m._id); });
     for (const sender in bySender) sendToUser(sender, { type: 'messagesRead', payload: { chatId, byLogin: login, messageIds: bySender[sender] } });
-  } catch (e) { console.warn('markRead:', e); }
+  } catch (e) { logger.warn('markRead:', { err: e.message }); }
 }
 
 app.post('/api/messages/batch-delete', authMw, h(async (req, res) => {
@@ -1069,6 +1392,7 @@ app.post('/api/messages/batch-delete', authMw, h(async (req, res) => {
     if (chat.lastMessage && ids.includes(String(chat.lastMessage._id))) await updateChatLastMessage(chatId);
     const out = { type: 'messagesBatchDeleted', payload: { chatId, messageIds: ids } };
     chat.members.forEach(u => sendToUser(u, out));
+    chat.members.forEach(u => cache.del('chats:' + u));
   }
   res.json({ success: true, deleted: canDelete.length });
 }));
@@ -1154,6 +1478,7 @@ app.put('/api/messages/:id', authMw, h(async (req, res) => {
     }
     const out = { type: 'messageEdited', payload: { messageId: fresh._id, chatId: fresh.chatId, text: fresh.text, file: pub.file, editedAt: fresh.editedAt } };
     chat.members.forEach(u => sendToUser(u, out));
+    chat.members.forEach(u => cache.del('chats:' + u));
   }
   res.json({ success: true, message: pub, text: fresh.text, file: pub.file, editedAt: fresh.editedAt });
 }));
@@ -1225,7 +1550,9 @@ async function processNewMessage(chatId, sender, text, clientId, replyTo, fileId
     if (h >= 6 && h < 7) unlockAchievement(sender, 'early_bird');
     if (fileId) { const n = await filesCol.countDocuments({ uploader: sender, purpose: 'file' }); if (n >= 5) unlockAchievement(sender, 'curator'); }
     if (t && /\[[a-z0-9_]+\]/.test(t)) {
-      const K = ['yes','yes2','yes3','yes4','victory','yahoo','yu','umnik','umnik2','to_clue','whistle','whistle2','whistle3','wink3','tongue','sarcasm','facepalm','sorry2','cray2','to_take_umbrage'];
+      const K = ['yes','yes2','yes3','yes4','victory','yahoo','yu','umnik','umnik2','to_clue','whistle','whistle2','whistle3','wink3','tongue','sarcasm','facepalm','sorry2','cray2','to_take_umbrage',
+                 'snoozer_likelinux_man','zomby','likeopera_man','moderator','connie_xmas-moose','connie_escapejar','connie_pizza-1',
+                 'LaieA_050','Laie_94','Laie_73','Laie_75B','Laie_3','JC-ROFL','JC_domowhack','JC-LOL','bomb','drinks','kiss3'];
       if (K.some(k => t.includes(`[${k}]`))) {
         const n = await messagesCol.countDocuments({ sender, text: { $regex: /\[[a-z0-9_]+\]/ }, deleted: { $ne: true } });
         if (n >= 50) unlockAchievement(sender, 'emoji_lover');
@@ -1238,6 +1565,7 @@ async function processNewMessage(chatId, sender, text, clientId, replyTo, fileId
   const out = { type: 'newMessage', payload: pub };
   chat.members.forEach(u => sendToUser(u, out));
   notifyChat(chat, sender, pub);
+  chat.members.forEach(u => cache.del('chats:' + u));
   return { message: pub };
 }
 
@@ -1275,6 +1603,7 @@ async function toggleReaction(messageId, emoji, login) {
       const pub = pubMessage(fresh, filesMap, avatarMap);
       const out = { type: 'messageReaction', payload: pub };
       chat.members.forEach(u => sendToUser(u, out));
+      chat.members.forEach(u => cache.del('chats:' + u));
       return { success: true };
     }
     await new Promise(r => setTimeout(r, 20));
@@ -1282,6 +1611,7 @@ async function toggleReaction(messageId, emoji, login) {
   return { error: 'Попробуйте ещё раз' };
 }
 
+// ═══════════ UPLOAD ═══════════
 function guessKind(mime) { if (!mime) return 'doc'; if (mime.startsWith('image/')) return 'image'; if (mime.startsWith('audio/')) return 'audio'; if (mime.startsWith('video/')) return 'video'; return 'doc'; }
 function buildCaption({ num, cat, uploader, nick, chatName, size, mime, filename }) {
   const lines = [`#${String(num).padStart(4, '0')} · #${cat}`, `@${uploader}${nick && nick !== uploader ? ' · ' + nick : ''}`];
@@ -1326,6 +1656,7 @@ app.post('/api/upload', authMw, (req, res, next) => {
     await filesCol.insertOne({ _id: fileId, tgFileId, name: filename, size, mime: mimetype, kind: 'image', uploader: req.userLogin, purpose: 'avatar', uploadedAt: new Date().toISOString() });
     if (user.avatarFileId && user.avatarFileId !== fileId) await filesCol.deleteOne({ _id: user.avatarFileId, purpose: 'avatar' }).catch(() => {});
     await usersCol.updateOne({ login: req.userLogin }, { $set: { avatarFileId: fileId } });
+    cache.del('user:' + req.userLogin);
     return res.json({ success: true, fileId });
   }
   if (purpose === 'banner') {
@@ -1336,6 +1667,7 @@ app.post('/api/upload', authMw, (req, res, next) => {
     await filesCol.insertOne({ _id: fileId, tgFileId, name: filename, size, mime: mimetype, kind: 'image', uploader: req.userLogin, purpose: 'banner', uploadedAt: new Date().toISOString() });
     if (user.bannerFileId && user.bannerFileId !== fileId) await filesCol.deleteOne({ _id: user.bannerFileId, purpose: 'banner' }).catch(() => {});
     await usersCol.updateOne({ login: req.userLogin }, { $set: { bannerFileId: fileId } });
+    cache.del('user:' + req.userLogin);
     const freshB = await usersCol.findOne({ login: req.userLogin });
     broadcast({ type: 'userUpdated', payload: pubUserShort(freshB) });
     return res.json({ success: true, fileId });
@@ -1354,6 +1686,7 @@ app.post('/api/upload', authMw, (req, res, next) => {
     await chatsCol.updateOne({ _id: chat._id }, { $set: { avatarFileId: fileId, updatedAt: new Date().toISOString() } });
     const out = { type: 'chatAvatarChanged', payload: { chatId: chat._id, avatarFileId: fileId } };
     chat.members.forEach(u => sendToUser(u, out));
+    chat.members.forEach(u => cache.del('chats:' + u));
     return res.json({ success: true, fileId });
   }
   if (purpose === 'wallpaper') {
@@ -1411,7 +1744,7 @@ app.get('/api/file/:fileId', authMw, h(async (req, res) => {
   Readable.fromWeb(r.body).pipe(res);
 }));
 
-// === TELEGRAM BOT ===
+// ═══════════ TELEGRAM BOT ═══════════
 app.post('/api/tg/link', authMw, h(async (req, res) => {
   if (!tgBot) return res.status(503).json({ error: 'Telegram недоступен' });
   if (rateLimited(tgLinkAttempts, req.userLogin, 10, 3600000)) return res.status(429).json({ error: 'Слишком часто' });
@@ -1423,6 +1756,7 @@ app.post('/api/tg/link', authMw, h(async (req, res) => {
 }));
 app.post('/api/tg/unlink', authMw, h(async (req, res) => {
   await usersCol.updateOne({ login: req.userLogin }, { $set: { tgChatId: null } });
+  cache.del('user:' + req.userLogin);
   res.json({ success: true });
 }));
 
@@ -1456,7 +1790,7 @@ function notifyChat(chat, senderLogin, msg) {
         try { await tgBot.sendMessage(recipient.tgChatId, text, { disable_web_page_preview: true, reply_markup: kb }); }
         catch (e) { if (e.response?.body?.error_code === 403) await usersCol.updateOne({ login: recipient.login }, { $set: { tgChatId: null } }); }
       }
-    } catch (e) { console.warn('notify:', e.message); }
+    } catch (e) { logger.warn('notify:', { err: e.message }); }
   })();
 }
 
@@ -1540,6 +1874,7 @@ async function handleBotPrivateMessage(msg) {
       if (!link) { await tgBot.sendMessage(chatId, 'Код неверный или истёк.'); return; }
       await usersCol.updateOne({ login: link.login }, { $set: { tgChatId: chatId } });
       await tgLinksCol.deleteOne({ _id: link._id });
+      cache.del('user:' + link.login);
       await tgBot.sendMessage(chatId, `Готово! @${link.login} привязан.`);
       await sendMainMenu(chatId);
       return;
@@ -1710,7 +2045,7 @@ async function handleCallback(cb) {
   try { await tgBot.answerCallbackQuery(cb.id); } catch {}
 }
 
-// === THREADS ===
+// ═══════════ THREADS ═══════════
 app.get('/api/threads', authMw, h(async (req, res) => {
   const threads = await threadsCol.find({}).sort({ updatedAt: -1 }).limit(50).toArray();
   const result = [];
@@ -1807,20 +2142,29 @@ app.post('/api/threads/:id/posts', authMw, h(async (req, res) => {
   res.status(201).json({ success: true, post: pub });
 }));
 
-// === WS ===
+// ═══════════ WEBSOCKET ═══════════
 const wss = new WebSocket.Server({ server, maxPayload: 256 * 1024 });
 const clients = new Map();
-function addClient(login, ws) { if (!clients.has(login)) clients.set(login, new Set()); clients.get(login).add(ws); }
-function removeClient(login, ws) { const set = clients.get(login); if (!set) return false; set.delete(ws); if (!set.size) { clients.delete(login); return true; } return false; }
+function addClient(login, ws) { if (!clients.has(login)) clients.set(login, new Set()); clients.get(login).add(ws); metrics.wsConnections++; }
+function removeClient(login, ws) {
+  const set = clients.get(login); if (!set) return false;
+  set.delete(ws);
+  if (!set.size) { clients.delete(login); metrics.wsConnections--; return true; }
+  return false;
+}
 const isOnline = login => { const s = clients.get(login); return !!s && s.size > 0; };
-function sendToUser(login, data) { const set = clients.get(login); if (!set) return; const msg = JSON.stringify(data); for (const ws of set) if (ws.readyState === WebSocket.OPEN) ws.send(msg); }
-function broadcast(data) { const msg = JSON.stringify(data); for (const [, set] of clients) for (const ws of set) if (ws.readyState === WebSocket.OPEN) ws.send(msg); }
+function sendToUser(login, data) { const set = clients.get(login); if (!set) return; const msg = JSON.stringify(data); for (const ws of set) if (ws.readyState === WebSocket.OPEN) { ws.send(msg); metrics.wsMessagesOut++; } }
+function broadcast(data) { const msg = JSON.stringify(data); for (const [, set] of clients) for (const ws of set) if (ws.readyState === WebSocket.OPEN) { ws.send(msg); metrics.wsMessagesOut++; } }
+
+// Debounce для typing (чтобы не спамить WS)
+const typingDebounce = new Map();
 
 wss.on('connection', ws => {
   ws.isAlive = true; ws.login = null; ws.currentChatId = null; ws.lastPong = Date.now();
   ws._chain = Promise.resolve();
   ws.on('pong', () => { ws.isAlive = true; });
   ws.on('message', raw => {
+    metrics.wsMessagesIn++;
     ws._chain = ws._chain.then(() => handleWsMessage(ws, raw)).catch(e => {
       try { ws.send(JSON.stringify({ type: 'error', payload: { error: String(e?.message || e) } })); } catch {}
     });
@@ -1862,15 +2206,7 @@ async function handleWsMessage(ws, raw) {
     }
     return;
   }
-  if (type === 'delivered') {
-    const { messageId } = payload || {}; if (!messageId) return;
-    const msg = await messagesCol.findOne({ _id: messageId }, { projection: { chatId: 1 } });
-    if (!msg) return;
-    const chat = await chatsCol.findOne({ _id: msg.chatId, members: ws.login }, { projection: { _id: 1 } });
-    if (!chat) return;
-    await messagesCol.updateOne({ _id: messageId }, { $addToSet: { deliveredTo: ws.login } });
-    return;
-  }
+  if (type === 'delivered') { const { messageId } = payload || {}; if (!messageId) return; await messagesCol.updateOne({ _id: messageId }, { $addToSet: { deliveredTo: ws.login } }); return; }
   if (type === 'newMessage') {
     const { chatId, text, replyTo, clientId, fileId, forwardFrom } = payload || {};
     const r = await processNewMessage(chatId, ws.login, text, clientId, replyTo, fileId, forwardFrom);
@@ -1887,17 +2223,28 @@ async function handleWsMessage(ws, raw) {
     const isAuthor = msg.sender === ws.login;
     const isAdmin = chat.type === 'group' && ((chat.admins || []).includes(ws.login) || chat.owner === ws.login);
     if (!isAuthor && !isAdmin) return;
+    // НОВОЕ: проверка времени удаления (унифицировано с REST)
+    if (isAuthor && (Date.now() - new Date(msg.timestamp).getTime() > DELETE_WINDOW_MS)) {
+      ws.send(JSON.stringify({ type: 'error', payload: { error: 'Время на удаление истекло' } }));
+      return;
+    }
     await messagesCol.updateOne({ _id: messageId }, { $set: { deleted: true } });
     await maybeDeleteFiles([msg.fileId]);
     if (chat.lastMessage?._id === messageId) await updateChatLastMessage(msg.chatId);
     const out = { type: 'deleteMessage', payload: { messageId, chatId: msg.chatId } };
     chat.members.forEach(u => sendToUser(u, out));
+    chat.members.forEach(u => cache.del('chats:' + u));
     return;
   }
   if (type === 'toggleReaction') { const { messageId, emoji } = payload || {}; const r = await toggleReaction(messageId, emoji, ws.login); if (r.error) ws.send(JSON.stringify({ type: 'error', payload: { error: r.error } })); return; }
   if (type === 'typing') {
     const { chatId, text } = payload || {};
     if (!chatId) return;
+    // DEBOUNCE: не чаще раза в 2 секунды на пользователя+чат
+    const key = ws.login + ':' + chatId;
+    const last = typingDebounce.get(key) || 0;
+    if (Date.now() - last < 2000) return;
+    typingDebounce.set(key, Date.now());
     const chat = await chatsCol.findOne({ _id: chatId });
     if (!chat || !chat.members.includes(ws.login)) return;
     const user = await usersCol.findOne({ login: ws.login }, { projection: { nickname: 1, login: 1 } });
@@ -1919,10 +2266,12 @@ async function handleWsMessage(ws, raw) {
     await foldersCol.updateMany({ owner: ws.login }, { $pull: { chatIds: chatId } });
     const out = { type: 'chatDeleted', payload: { chatId } };
     chat.members.forEach(u => sendToUser(u, out));
+    chat.members.forEach(u => cache.del('chats:' + u));
     return;
   }
 }
 
+// Heartbeat (упрощённый — один механизм)
 setInterval(() => {
   const now = Date.now();
   for (const [login, set] of clients) {
@@ -1933,17 +2282,8 @@ setInterval(() => {
     }
   }
 }, 8000);
-setInterval(() => {
-  for (const [, set] of clients) {
-    for (const ws of set) {
-      if (ws.readyState === WebSocket.OPEN) {
-        if (ws.isAlive === false) { try { ws.terminate(); } catch {} continue; }
-        ws.isAlive = false; ws.ping();
-      }
-    }
-  }
-}, 30000);
 
+// ═══════════ SPA FALLBACK ═══════════
 app.use((req, res, next) => {
   if (req.method !== 'GET') return next();
   if (req.path.startsWith('/api/')) return next();
@@ -1952,23 +2292,55 @@ app.use((req, res, next) => {
 });
 
 app.use((err, req, res, next) => {
-  console.error('Express error:', req.method, req.path, err);
+  logger.error('Express error:', { method: req.method, path: req.path, err: err.message });
   if (!res.headersSent) res.status(500).json({ error: 'Ошибка сервера' });
 });
 
-process.on('unhandledRejection', e => console.error('unhandledRejection:', e));
+process.on('unhandledRejection', e => logger.error('unhandledRejection:', { err: e?.message || e }));
 process.on('uncaughtException', e => {
-  console.error('uncaughtException:', e);
+  logger.error('uncaughtException:', { err: e?.message || e });
   setTimeout(() => process.exit(1), 500);
 });
-process.on('SIGTERM', async () => { try { await mongoClient.close(); } catch {} process.exit(0); });
 
+// ═══════════ GRACEFUL SHUTDOWN ═══════════
+let shuttingDown = false;
+async function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`Received ${signal}, shutting down gracefully...`);
+  // Закрываем WS с drain
+  wss.clients.forEach(ws => {
+    try { ws.close(1001, 'Server shutting down'); } catch {}
+  });
+  // Даём 5 секунд на завершение
+  const shutdownTimer = setTimeout(() => {
+    logger.warn('Forced shutdown after timeout');
+    process.exit(1);
+  }, 5000);
+  try {
+    await mongoClient.close();
+    logger.info('MongoDB closed');
+  } catch (e) {
+    logger.error('MongoDB close error:', { err: e.message });
+  }
+  clearTimeout(shutdownTimer);
+  server.close(() => {
+    logger.info('HTTP server closed');
+    process.exit(0);
+  });
+}
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+// ═══════════ ЗАПУСК ═══════════
 (async () => {
   await connectDB();
   server.listen(PORT, () => {
-    console.log(`Криста.Net v${VERSION} · порт ${PORT}`);
-    console.log(`MongoDB / ${DB_NAME}`);
-    console.log(`Файлы: ${tgBot ? 'ON' : 'OFF'}`);
-    console.log(`Бот: @${botUsername}`);
+    logger.info(`Криста.Net v${VERSION} · порт ${PORT}`);
+    logger.info(`MongoDB / ${DB_NAME}`);
+    logger.info(`Файлы: ${tgBot ? 'ON' : 'OFF'}`);
+    logger.info(`Бот: @${botUsername}`);
+    logger.info(`Health: ${BASE_URL}/health`);
+    logger.info(`Metrics: ${BASE_URL}/metrics`);
   });
 })();
