@@ -1,13 +1,11 @@
-// КРИСТА.NET · server.js v4.71
+// КРИСТА.NET · server.js v4.71 (FIXED — без gzip)
 'use strict';
 
-// ═══════════ ЗАВИСИМОСТИ ═══════════
 const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
 const path = require('path');
 const crypto = require('crypto');
-const { createGzip, createDeflate } = require('zlib');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
@@ -16,7 +14,6 @@ const multer = require('multer');
 const TelegramBot = require('node-telegram-bot-api');
 const { Readable } = require('stream');
 
-// ═══════════ КОНФИГУРАЦИЯ ═══════════
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) { console.error('JWT_SECRET не задан.'); process.exit(1); }
@@ -27,7 +24,7 @@ const LOGIN_COOLDOWN = 24 * 60 * 60 * 1000;
 const MAX_MSG_LEN = 2000;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const EDIT_WINDOW_MS = 48 * 60 * 60 * 1000;
-const DELETE_WINDOW_MS = 48 * 60 * 60 * 1000; // НОВОЕ: окно на удаление через WS
+const DELETE_WINDOW_MS = 48 * 60 * 60 * 1000;
 const BASE_URL = process.env.BASE_URL || 'https://krista-4.onrender.com';
 const SUPPORT_TG = 'prikin_1';
 const ALLOWED_THEMES = ['sunset', 'classic', 'oldschool', 'watermelon'];
@@ -35,9 +32,9 @@ const ALLOWED_FRAMES = ['none', 'devil', 'star', 'sparkle', 'vine', 'flower'];
 const ALLOWED_REACTIONS = ['yahoo', 'victory', 'tongue', 'sarcasm', 'cray2', 'facepalm'];
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const VERSION = '4.71';
-const SLOW_QUERY_MS = 500; // порог медленного запроса
+const SLOW_QUERY_MS = 500;
 
-// ═══════════ STRUCTURED LOGGER ═══════════
+// ═══════════ LOGGER ═══════════
 const LOG_LEVELS = { debug: 0, info: 1, warn: 2, error: 3 };
 const LOG_LEVEL = process.env.LOG_LEVEL || 'info';
 const logger = {
@@ -87,18 +84,16 @@ class TTLCache {
 const cache = new TTLCache(500, 60000);
 setInterval(() => cache.cleanup(), 30000);
 
-// ═══════════ МЕТРИКИ (Prometheus-формат) ═══════════
+// ═══════════ МЕТРИКИ ═══════════
 const metrics = {
-  requests: new Map(),       // method+path -> count
-  errors: new Map(),         // method+path -> count
-  latencies: [],             // последние 1000 замеров
+  requests: new Map(),
+  errors: new Map(),
+  latencies: [],
   wsConnections: 0,
   wsMessagesIn: 0,
   wsMessagesOut: 0,
   dbQueries: 0,
   slowQueries: 0,
-  cacheHits: 0,
-  cacheMisses: 0,
   recordRequest(method, path, status, ms) {
     const key = `${method} ${path}`;
     this.requests.set(key, (this.requests.get(key) || 0) + 1);
@@ -124,35 +119,17 @@ const metrics = {
     out += '# HELP krista_errors_total Total HTTP errors\n';
     out += '# TYPE krista_errors_total counter\n';
     for (const [k, v] of this.errors) out += `krista_errors_total{endpoint="${k}"} ${v}\n`;
-    out += `# HELP krista_ws_connections Current WebSocket connections\n`;
-    out += `# TYPE krista_ws_connections gauge\n`;
     out += `krista_ws_connections ${this.wsConnections}\n`;
-    out += `# HELP krista_ws_messages_in Total WS messages received\n`;
-    out += `# TYPE krista_ws_messages_in counter\n`;
     out += `krista_ws_messages_in ${this.wsMessagesIn}\n`;
-    out += `# HELP krista_ws_messages_out Total WS messages sent\n`;
-    out += `# TYPE krista_ws_messages_out counter\n`;
     out += `krista_ws_messages_out ${this.wsMessagesOut}\n`;
-    out += `# HELP krista_db_queries_total Total DB queries\n`;
-    out += `# TYPE krista_db_queries_total counter\n`;
     out += `krista_db_queries_total ${this.dbQueries}\n`;
-    out += `# HELP krista_db_slow_queries_total DB queries over ${SLOW_QUERY_MS}ms\n`;
-    out += `# TYPE krista_db_slow_queries_total counter\n`;
     out += `krista_db_slow_queries_total ${this.slowQueries}\n`;
-    out += `# HELP krista_cache_hits Cache hits\n`;
-    out += `# TYPE krista_cache_hits counter\n`;
     out += `krista_cache_hits ${s.hits}\n`;
-    out += `# HELP krista_cache_misses Cache misses\n`;
-    out += `# TYPE krista_cache_misses counter\n`;
     out += `krista_cache_misses ${s.misses}\n`;
-    out += `# HELP krista_cache_size Current cache size\n`;
-    out += `# TYPE krista_cache_size gauge\n`;
     out += `krista_cache_size ${s.size}\n`;
-    out += `# HELP krista_latency_ms Request latency\n`;
-    out += `# TYPE krista_latency_ms summary\n`;
-    out += `krista_latency_ms{quantile="0.5"} ${this.percentile(50).toFixed(1)}\n`;
-    out += `krista_latency_ms{quantile="0.9"} ${this.percentile(90).toFixed(1)}\n`;
-    out += `krista_latency_ms{quantile="0.99"} ${this.percentile(99).toFixed(1)}\n`;
+    out += `krista_latency_p50 ${this.percentile(50).toFixed(1)}\n`;
+    out += `krista_latency_p90 ${this.percentile(90).toFixed(1)}\n`;
+    out += `krista_latency_p99 ${this.percentile(99).toFixed(1)}\n`;
     return out;
   }
 };
@@ -185,7 +162,7 @@ if (TG_BOT_TOKEN && TG_CHAT_ID) {
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE_SIZE } });
 
-// ═══════════ ПОДКЛЮЧЕНИЕ К БД С RETRY ═══════════
+// ═══════════ ПОДКЛЮЧЕНИЕ К БД ═══════════
 async function connectDB() {
   const maxAttempts = 5;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -215,7 +192,6 @@ async function connectDB() {
   }
 }
 
-// ═══════════ ИНДЕКСЫ (оптимизированные) ═══════════
 async function ensureIndexes() {
   const t0 = Date.now();
   try {
@@ -248,7 +224,6 @@ async function ensureIndexes() {
   }
 }
 
-// ═══════════ МИГРАЦИИ ═══════════
 async function migrate() {
   try {
     const f440 = await countersCol.findOne({ _id: 'fixed_users_v440' });
@@ -277,7 +252,6 @@ async function migrate() {
     }
     const m471 = await countersCol.findOne({ _id: 'migrated_v471' });
     if (!m471) {
-      // v4.71: добавляем поля по умолчанию для старых юзеров
       await usersCol.updateMany({ status: { $exists: false } }, { $set: { status: '' } });
       await usersCol.updateMany({ bannerFileId: { $exists: false } }, { $set: { bannerFileId: null } });
       await usersCol.updateMany({ featuredChannelId: { $exists: false } }, { $set: { featuredChannelId: null } });
@@ -347,7 +321,6 @@ async function recordLoginDay(login) {
   } catch {}
 }
 
-// ═══════════ ДОСТИЖЕНИЯ ═══════════
 const ACHIEVEMENTS = {
   first_message:{icon:'🎯',name:'Первое слово',desc:'Отправить первое сообщение'},
   chatter_100:{icon:'💬',name:'Болтун',desc:'100 сообщений'},
@@ -373,7 +346,6 @@ const ACHIEVEMENTS = {
   thread_reply:{icon:'💬',name:'Собеседник',desc:'Ответить в тредсе'}
 };
 
-// ═══════════ ПУБЛИЧНЫЕ ПРОЕКЦИИ ═══════════
 function pubUser(doc) {
   if (!doc) return null;
   return {
@@ -472,44 +444,12 @@ const server = http.createServer(app);
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '512kb' }));
 
-// Security headers (вместо helmet — вручную, без зависимости)
+// Security headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  next();
-});
-
-// Gzip сжатие (вручную через zlib)
-app.use((req, res, next) => {
-  const accept = req.headers['accept-encoding'] || '';
-  if (!accept.includes('gzip') || req.url.startsWith('/api/file/')) return next();
-  const gzip = createGzip();
-  const originalWrite = res.write.bind(res);
-  const originalEnd = res.end.bind(res);
-  let wroteHeader = false;
-  res.write = (chunk, enc, cb) => {
-    if (!wroteHeader) {
-      wroteHeader = true;
-      res.setHeader('Content-Encoding', 'gzip');
-      res.removeHeader('Content-Length');
-    }
-    return gzip.write(chunk, enc, cb);
-  };
-  res.end = (chunk, enc, cb) => {
-    if (!wroteHeader && chunk) {
-      wroteHeader = true;
-      res.setHeader('Content-Encoding', 'gzip');
-      res.removeHeader('Content-Length');
-    }
-    if (chunk) gzip.write(chunk, enc);
-    gzip.end(cb);
-  };
-  gzip.pipe({
-    write: (chunk) => originalWrite(chunk),
-    end: () => originalEnd()
-  });
   next();
 });
 
@@ -524,7 +464,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
   }
 }));
 
-// Handler wrapper с метриками и slow-query detection
+// Handler wrapper с метриками
 const h = fn => (req, res, next) => {
   const t0 = Date.now();
   Promise.resolve(fn(req, res, next)).catch(e => {
@@ -538,20 +478,6 @@ const h = fn => (req, res, next) => {
     }
   });
 };
-
-// Middleware для подсчёта DB-запросов (обёртка над коллекциями)
-function trackDB(col, method) {
-  const orig = col[method].bind(col);
-  return function(...args) {
-    const t0 = Date.now();
-    metrics.dbQueries++;
-    return Promise.resolve(orig(...args)).then(r => {
-      const ms = Date.now() - t0;
-      if (ms > SLOW_QUERY_MS) metrics.slowQueries++;
-      return r;
-    });
-  };
-}
 
 // ═══════════ AUTH MIDDLEWARE ═══════════
 async function authMw(req, res, next) {
@@ -581,7 +507,7 @@ function requireChatAdmin(req, res, next) {
   next();
 }
 
-// ═══════════ KOLOBOK (с кэшем) ═══════════
+// ═══════════ KOLOBOK ═══════════
 const KOLOBOK_CACHE = new Map();
 const KOLOBOK_TTL = 24 * 60 * 60 * 1000;
 app.get('/api/kolobok/:name', h(async (req, res) => {
@@ -609,7 +535,7 @@ app.get('/api/kolobok/:name', h(async (req, res) => {
 // ═══════════ RATE LIMITS ═══════════
 const loginAttempts = new Map(), wsRate = new Map(), tgLinkAttempts = new Map(), startAttempts = new Map();
 const registerAttempts = new Map(), uploadAttempts = new Map(), exportAttempts = new Map(), batchFwdAttempts = new Map();
-const meUpdateAttempts = new Map(); // НОВОЕ: rate limit на /api/me PUT
+const meUpdateAttempts = new Map();
 
 function rateLimited(map, key, max, windowMs) {
   const now = Date.now();
@@ -652,7 +578,7 @@ app.get('/health', (req, res) => {
   });
 });
 
-// ═══════════ METRICS (Prometheus) ═══════════
+// ═══════════ METRICS ═══════════
 app.get('/metrics', (req, res) => {
   res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
   res.send(metrics.format());
@@ -695,13 +621,11 @@ app.post('/api/login', h(async (req, res) => {
   }
   await usersCol.updateOne({ login: user.login }, { $set: { lastSeen: new Date().toISOString() } });
   await recordLoginDay(user.login);
-  // Инвалидируем кэш профиля
   cache.del('user:' + user.login);
   res.json({ success: true, login: user.login, nickname: user.nickname, token: generateToken(user.login, user.tokenVersion || 0) });
 }));
 
 app.get('/api/me', authMw, h(async (req, res) => {
-  // Кэш на 30 секунд
   const cached = cache.get('user:' + req.userLogin);
   if (cached) return res.json(cached);
   const user = await usersCol.findOne({ login: req.userLogin });
@@ -712,7 +636,6 @@ app.get('/api/me', authMw, h(async (req, res) => {
 }));
 
 app.put('/api/me', authMw, h(async (req, res) => {
-  // Rate limit на смену данных (10 раз в минуту)
   if (rateLimited(meUpdateAttempts, req.userLogin, 10, 60000)) return res.status(429).json({ error: 'Слишком часто. Подождите минуту.' });
   const b = req.body || {};
   const user = await usersCol.findOne({ login: req.userLogin });
@@ -840,7 +763,6 @@ app.post('/api/me/achievement/:id', authMw, h(async (req, res) => {
 app.get('/api/users/:login', authMw, h(async (req, res) => {
   const login = String(req.params.login || '').trim();
   if (!login) return res.status(400).json({ error: 'Логин обязателен' });
-  // Кэш на 15 секунд
   const cached = cache.get('userpub:' + login);
   if (cached) return res.json(cached);
   const user = await usersCol.findOne({ login: { $regex: new RegExp('^' + escRe(login) + '$', 'i') } });
@@ -888,7 +810,6 @@ app.delete('/api/search-history/:index', authMw, h(async (req, res) => {
 }));
 
 app.get('/api/stats', authMw, h(async (req, res) => {
-  // Кэш на 10 секунд
   const cached = cache.get('stats');
   if (cached) return res.json(cached);
   const [accounts, chats, channels, messages] = await Promise.all([
@@ -973,6 +894,10 @@ app.delete('/api/folders/:id/chats/:chatId', authMw, h(async (req, res) => {
 }));
 
 // ВСТАВЛЯЙ СЕРВЕР ЧАСТЬ 2 СЮДА!!!
+// ═══════════ ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ WS (нужны для /health) ═══════════
+const clients = new Map();
+const isOnline = login => { const s = clients.get(login); return !!s && s.size > 0; };
+
 // ═══════════ CHATS ═══════════
 app.post('/api/chats/:chatId/archive', authMw, h(async (req, res) => {
   const { archived } = req.body || {};
@@ -982,7 +907,6 @@ app.post('/api/chats/:chatId/archive', authMw, h(async (req, res) => {
 }));
 
 app.get('/api/chats', authMw, h(async (req, res) => {
-  // Кэш на 15 секунд
   const cached = cache.get('chats:' + req.userLogin);
   if (cached) return res.json(cached);
   const me = await usersCol.findOne({ login: req.userLogin });
@@ -1337,7 +1261,6 @@ app.put('/api/chats/:chatId/members/:login/admin', authMw, requireChatMember, re
 
 // ═══════════ MESSAGES (с пагинацией) ═══════════
 app.get('/api/chats/:chatId/messages', authMw, requireChatMember, h(async (req, res) => {
-  // ПАГИНАЦИЯ: ?before=<id>&limit=<n>
   const limit = Math.min(parseInt(req.query.limit) || 100, 100);
   const before = req.query.before;
   const query = { chatId: req.chat._id, deleted: { $ne: true } };
@@ -1646,7 +1569,7 @@ app.post('/api/upload', authMw, (req, res, next) => {
   const num = await nextNum();
   const wrapSend = async (fname, mt, cap) => {
     try { return await sendTG(buffer, fname, mt, cap); }
-    catch (e) { const m = e.response?.body?.description || e.message; res.status(502).json({ error: 'Telegram: ' + m }); return null; }
+    catch (e) { const m = e.response?.body?.description || e.message; if (!res.headersSent) res.status(502).json({ error: 'Telegram: ' + m }); return null; }
   };
   if (purpose === 'avatar') {
     const filename = `avatar-${req.userLogin}.jpg`;
@@ -2144,7 +2067,6 @@ app.post('/api/threads/:id/posts', authMw, h(async (req, res) => {
 
 // ═══════════ WEBSOCKET ═══════════
 const wss = new WebSocket.Server({ server, maxPayload: 256 * 1024 });
-const clients = new Map();
 function addClient(login, ws) { if (!clients.has(login)) clients.set(login, new Set()); clients.get(login).add(ws); metrics.wsConnections++; }
 function removeClient(login, ws) {
   const set = clients.get(login); if (!set) return false;
@@ -2152,11 +2074,9 @@ function removeClient(login, ws) {
   if (!set.size) { clients.delete(login); metrics.wsConnections--; return true; }
   return false;
 }
-const isOnline = login => { const s = clients.get(login); return !!s && s.size > 0; };
 function sendToUser(login, data) { const set = clients.get(login); if (!set) return; const msg = JSON.stringify(data); for (const ws of set) if (ws.readyState === WebSocket.OPEN) { ws.send(msg); metrics.wsMessagesOut++; } }
 function broadcast(data) { const msg = JSON.stringify(data); for (const [, set] of clients) for (const ws of set) if (ws.readyState === WebSocket.OPEN) { ws.send(msg); metrics.wsMessagesOut++; } }
 
-// Debounce для typing (чтобы не спамить WS)
 const typingDebounce = new Map();
 
 wss.on('connection', ws => {
@@ -2223,7 +2143,6 @@ async function handleWsMessage(ws, raw) {
     const isAuthor = msg.sender === ws.login;
     const isAdmin = chat.type === 'group' && ((chat.admins || []).includes(ws.login) || chat.owner === ws.login);
     if (!isAuthor && !isAdmin) return;
-    // НОВОЕ: проверка времени удаления (унифицировано с REST)
     if (isAuthor && (Date.now() - new Date(msg.timestamp).getTime() > DELETE_WINDOW_MS)) {
       ws.send(JSON.stringify({ type: 'error', payload: { error: 'Время на удаление истекло' } }));
       return;
@@ -2240,7 +2159,6 @@ async function handleWsMessage(ws, raw) {
   if (type === 'typing') {
     const { chatId, text } = payload || {};
     if (!chatId) return;
-    // DEBOUNCE: не чаще раза в 2 секунды на пользователя+чат
     const key = ws.login + ':' + chatId;
     const last = typingDebounce.get(key) || 0;
     if (Date.now() - last < 2000) return;
@@ -2271,7 +2189,7 @@ async function handleWsMessage(ws, raw) {
   }
 }
 
-// Heartbeat (упрощённый — один механизм)
+// Heartbeat
 setInterval(() => {
   const now = Date.now();
   for (const [login, set] of clients) {
@@ -2308,11 +2226,9 @@ async function gracefulShutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
   logger.info(`Received ${signal}, shutting down gracefully...`);
-  // Закрываем WS с drain
   wss.clients.forEach(ws => {
     try { ws.close(1001, 'Server shutting down'); } catch {}
   });
-  // Даём 5 секунд на завершение
   const shutdownTimer = setTimeout(() => {
     logger.warn('Forced shutdown after timeout');
     process.exit(1);
