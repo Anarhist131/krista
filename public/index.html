@@ -830,6 +830,34 @@ audio,video{width:100%;max-width:280px;margin-top:4px;border-radius:8px;outline:
 // ВСТАВЛЯЙ SCRIPT ЧАСТЬ 1 СЮДА!!!
 // ═══════════ КРИСТА.NET · КЛИЕНТ v4.70 · ЧАСТЬ 2 ═══════════
 
+window.__KR_DEBUG__ = [];
+window.addEventListener('error', e => {
+  window.__KR_DEBUG__.push('JS: ' + e.message + ' @ ' + (e.filename||'').split('/').pop() + ':' + e.lineno);
+  showKRErrors();
+});
+window.addEventListener('unhandledrejection', e => {
+  window.__KR_DEBUG__.push('Promise: ' + (e.reason && e.reason.message || e.reason));
+  showKRErrors();
+});
+function showKRErrors() {
+  let box = document.getElementById('krDebug');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'krDebug';
+    box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a0000;color:#ffdddd;font:12px monospace;padding:10px;max-height:50%;overflow:auto;white-space:pre-wrap';
+    document.body.appendChild(box);
+  }
+  const ids = ['loginScreen','app','chatMessages','fmtBar','chatSearchBtn','chatSearchBar','profileNickColor','bannerFileInput','profileChannelSelect','msgActions','chatActions'];
+  const missing = ids.filter(i => !document.getElementById(i));
+  box.textContent = '⛔ ОШИБКИ:\n' + window.__KR_DEBUG__.join('\n') + (missing.length ? '\n\n⚠️ НЕТ ЭЛЕМЕНТОВ (HTML не обновлён!): ' + missing.join(', ') : '\n\n✓ Все элементы на месте');
+}
+setTimeout(() => {
+  if (!document.getElementById('loginScreen').classList.contains('active') && !document.getElementById('app').style.display) {
+    window.__KR_DEBUG__.push('init() не дошёл до конца');
+    showKRErrors();
+  }
+}, 4000);
+  
 if (!window.CSS) window.CSS = {};
 if (!CSS.escape) CSS.escape = v => String(v).replace(/([^\w-])/g, '\\$1');
 
