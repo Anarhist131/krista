@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="coffee">
+<html lang="ru" data-theme="sunset">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#161008">
+<meta name="theme-color" content="#4a2535">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Криста">
@@ -18,30 +18,48 @@
 :root{
   --safe-top:env(safe-area-inset-top,0);
   --safe-bottom:env(safe-area-inset-bottom,0);
-  --font-all:'Comfortaa',sans-serif;
+  --font-all:'Unbounded',sans-serif;
   --text:#fff; --text-2:rgba(255,255,255,.82); --text-3:rgba(255,255,255,.55); --text-4:rgba(255,255,255,.35);
-  --success:#43e97b; --danger:#ff5566;
-  --accent:#ffb46b; --accent-2:#ff8844; --accent-rgb:255,180,107; --on-accent:#2a0a20; --accent-glow:rgba(255,180,107,.5);
-  --glass-base:rgba(255,255,255,.08); --glass-line:rgba(255,255,255,.3);
-  --bg-1:#2a0a20; --bg-2:#4a1a30; --bg-3:#1a0810;
+  --success:#7fc97f; --danger:#d97a6c;
+  --accent:#ffb8a0; --accent-2:#ff8a65; --accent-rgb:255,184,160; --on-accent:#3d1a0e; --accent-glow:rgba(255,184,160,.55);
+  --glass-base:rgba(255,200,170,.1); --glass-line:rgba(255,200,170,.3);
+  --bg-1:#4a2535; --bg-2:#6b3a4a; --bg-3:#2a1520;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;position:fixed;inset:0;width:100%;font-family:var(--font-all)}
 .txt,.file-name,.file-info,.file-size,.dlg-detail,.info-grid .v,.info-grid .k,.ach-name,.ach-desc,.history-sub,.history-name,.ch-name,.ch-sub,.pp-name,.pp-login,.mname,.mlogin,.member-row .mtxt,.ph-name,.ph-login,.ph-status{user-select:text;-webkit-user-select:text}
 input,textarea{user-select:text !important;-webkit-user-select:text !important;font-family:var(--font-all)}
 
-/* ============ ВСТРОЕННЫЕ ТЕМЫ (fallback без JS) ============ */
-html[data-theme="sunset"]{--accent:#ffb46b;--accent-2:#ff8844;--accent-rgb:255,180,107;--on-accent:#2a0a20;--accent-glow:rgba(255,180,107,.5);--text:#fdf0e5;--text-2:rgba(253,240,229,.82);--text-3:rgba(253,240,229,.55);--text-4:rgba(253,240,229,.35);--glass-base:rgba(255,255,255,.08);--glass-line:rgba(255,255,255,.3);--bg-1:#2a0a20;--bg-2:#4a1a30;--bg-3:#1a0810}
-html[data-theme="classic"]{--accent:#6fb7ff;--accent-2:#1084d0;--accent-rgb:111,183,255;--on-accent:#001433;--accent-glow:rgba(111,183,255,.45);--text:#f2f7ff;--text-2:rgba(242,247,255,.85);--text-3:rgba(242,247,255,.6);--text-4:rgba(242,247,255,.4);--glass-base:rgba(255,255,255,.12);--glass-line:rgba(255,255,255,.35);--bg-1:#0a4a7f;--bg-2:#1565a0;--bg-3:#0a3050}
-html[data-theme="oldschool"]{--accent:#b4ff00;--accent-2:#80e000;--accent-rgb:180,255,0;--on-accent:#001a00;--accent-glow:rgba(180,255,0,.8);--text:#eeffd6;--text-2:rgba(238,255,214,.85);--text-3:rgba(238,255,214,.58);--text-4:rgba(238,255,214,.38);--glass-base:rgba(180,255,0,.08);--glass-line:rgba(180,255,0,.36);--bg-1:#0a1410;--bg-2:#051008;--bg-3:#020604}
-html[data-theme="watermelon"]{--accent:#ff3d6e;--accent-2:#2b9348;--accent-rgb:255,61,110;--on-accent:#fff;--accent-glow:rgba(255,61,110,.5);--text:#fff5f8;--text-2:rgba(255,245,248,.85);--text-3:rgba(255,245,248,.6);--text-4:rgba(255,245,248,.4);--glass-base:rgba(255,255,255,.12);--glass-line:rgba(255,255,255,.4);--bg-1:#5c0a28;--bg-2:#2b9348;--bg-3:#0e3a1a}
-/* КОФЕ — тема по умолчанию */
-html[data-theme="coffee"]{--accent:#d8b878;--accent-2:#a8843c;--accent-rgb:216,184,120;--on-accent:#1a1206;--accent-glow:rgba(216,184,120,.45);--text:#e6d7b3;--text-2:rgba(230,215,179,.82);--text-3:rgba(230,215,179,.55);--text-4:rgba(230,215,179,.35);--glass-base:rgba(216,184,120,.07);--glass-line:rgba(216,184,120,.28);--bg-1:#161008;--bg-2:#241a0e;--bg-3:#0d0904;--success:#7fc97f;--danger:#d97a6c}
-/* РЕТРО Windows 2000 */
-html[data-theme="retro"]{--accent:#0a5bd8;--accent-2:#3a6ea5;--accent-rgb:10,91,216;--on-accent:#fff;--accent-glow:rgba(58,110,165,.5);--text:#000;--text-2:#1a1a1a;--text-3:#4a4a4a;--text-4:#7a7a7a;--glass-base:#d4d0c8;--glass-line:#808080;--bg-1:#d4d0c8;--bg-2:#c0bcb4;--bg-3:#3a6ea5;--success:#008000;--danger:#c00000}
+/* ============ ТЕМЫ ============ */
+html[data-theme="sunset"]{
+  --accent:#ffb8a0; --accent-2:#ff8a65; --accent-rgb:255,184,160; --on-accent:#3d1a0e; --accent-glow:rgba(255,184,160,.55);
+  --text:#fff0e8; --text-2:rgba(255,240,232,.85); --text-3:rgba(255,240,232,.6); --text-4:rgba(255,240,232,.4);
+  --glass-base:rgba(255,200,170,.1); --glass-line:rgba(255,200,170,.3);
+  --bg-1:#4a2535; --bg-2:#6b3a4a; --bg-3:#2a1520;
+  --success:#7fc97f; --danger:#d97a6c;
+}
+html[data-theme="watermelon"]{
+  --accent:#ff3d6e; --accent-2:#2b9348; --accent-rgb:255,61,110; --on-accent:#fff; --accent-glow:rgba(255,61,110,.5);
+  --text:#fff5f8; --text-2:rgba(255,245,248,.85); --text-3:rgba(255,245,248,.6); --text-4:rgba(255,245,248,.4);
+  --glass-base:rgba(255,255,255,.12); --glass-line:rgba(255,255,255,.4);
+  --bg-1:#5c0a28; --bg-2:#2b9348; --bg-3:#0e3a1a;
+}
+html[data-theme="coffee"]{
+  --accent:#d4956a; --accent-2:#b8784a; --accent-rgb:212,149,106; --on-accent:#2a1810; --accent-glow:rgba(212,149,106,.45);
+  --text:#f5e6d0; --text-2:rgba(245,230,208,.85); --text-3:rgba(245,230,208,.6); --text-4:rgba(245,230,208,.4);
+  --glass-base:rgba(212,149,106,.1); --glass-line:rgba(212,149,106,.3);
+  --bg-1:#3a2820; --bg-2:#5a3a28; --bg-3:#201510;
+  --success:#7fc97f; --danger:#d97a6c;
+}
+html[data-theme="retro"]{
+  --accent:#0a5bd8; --accent-2:#3a6ea5; --accent-rgb:10,91,216; --on-accent:#fff; --accent-glow:rgba(58,110,165,.5);
+  --text:#000; --text-2:#1a1a1a; --text-3:#4a4a4a; --text-4:#7a7a7a;
+  --glass-base:#d4d0c8; --glass-line:#808080;
+  --bg-1:#d4d0c8; --bg-2:#c0bcb4; --bg-3:#3a6ea5;
+  --success:#008000; --danger:#c00000;
+}
 
 body{font-size:14px;color:var(--text);background:linear-gradient(180deg,var(--bg-1) 0%,var(--bg-2) 50%,var(--bg-3) 100%);transition:background .4s}
-html[data-theme="classic"] body{background:linear-gradient(135deg,#0a4a7f,#1a6db8 55%,#1565a0)}
 html.win2k body{background:#3a6ea5}
 
 .app-wrap{position:relative;width:100%;max-width:420px;height:100dvh;max-height:860px;display:flex;flex-direction:column;overflow:hidden;background:rgba(0,0,0,.35);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:0;isolation:isolate}
@@ -67,7 +85,7 @@ html.win2k .icq-logo{width:20px;height:20px;filter:none}
 .brand-block{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
 .brand-name{font-weight:700;font-size:15px;letter-spacing:2px;color:var(--accent);text-shadow:0 0 10px rgba(var(--accent-rgb),.5)}
 .brand-sub{font-size:10px;color:var(--text-3);letter-spacing:1px;margin-top:2px}
-html.win2k .brand-name{color:#fff;font-size:13px;letter-spacing:0;text-shadow:none;font-weight:700}
+html.win2k .brand-name{color:#fff;font-size:13px;letter-spacing:0;text-shadow:none}
 html.win2k .brand-sub{color:#cfe0ff}
 
 .search-bar-wrap{padding:8px 12px;border-bottom:1px solid var(--glass-line);background:rgba(0,0,0,.15);flex-shrink:0}
@@ -78,7 +96,7 @@ html.win2k .search-bar-wrap input{border-radius:0;border:2px inset #fff;backgrou
 
 .contact-list{flex:1;overflow-y:auto;padding:10px 10px 16px;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.5) transparent}
 .section-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text-3);text-transform:uppercase;padding:12px 6px 6px}
-html.win2k .section-title{color:#0a246a;letter-spacing:0;font-weight:700}
+html.win2k .section-title{color:#0a246a;letter-spacing:0}
 
 .contact-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:6px;border-radius:14px;background:var(--glass-base);border:1px solid var(--glass-line);cursor:pointer;transition:all .15s;position:relative}
 .contact-card:active{transform:scale(.99);background:rgba(255,255,255,.1)}
@@ -134,19 +152,23 @@ html.win2k .status-chip{border-radius:0;border:1px inset #fff;background:#d4d0c8
 .menu-panel.open .menu-backdrop{opacity:1}
 .menu-content{position:relative;width:82%;max-width:320px;background:linear-gradient(180deg,var(--bg-1),var(--bg-3));border-right:1px solid rgba(var(--accent-rgb),.35);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.5) transparent}
 html.win2k .menu-content{background:#d4d0c8;border-right:2px outset #fff}
-.menu-header{padding:0;border-bottom:1px solid var(--glass-line);position:relative;flex-shrink:0;background:var(--bg-1)}
+
+/* ШАПКА МЕНЮ: баннер + ава слева + текст справа */
+.menu-header{position:relative;flex-shrink:0;background:var(--bg-1)}
 .menu-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));z-index:3}
-html.win2k .menu-header{border-bottom:1px solid #808080}
 html.win2k .menu-header::before{height:2px;background:#0a246a}
 .mh-banner{height:110px}
-.mh-body{padding:0 20px 14px;position:relative}
-.menu-avatar{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);overflow:visible;margin-top:-32px;border:3px solid var(--bg-1);position:relative;z-index:2}
+.mh-body{display:flex;align-items:center;gap:14px;padding:0 18px 16px;position:relative;background:linear-gradient(180deg,transparent 0%,var(--bg-1) 100%)}
+html.win2k .mh-body{background:linear-gradient(180deg,transparent 0%,#d4d0c8 100%)}
+.menu-avatar{width:72px;height:72px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);overflow:visible;border:3px solid var(--bg-1);position:relative;z-index:2}
 .menu-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 html.win2k .menu-avatar{border-radius:0;border:2px inset #fff;background:#c0bcb4;color:#000}
-.menu-name{font-size:17px;font-weight:700;margin-top:8px;word-break:break-word}
-.menu-login{font-size:11px;color:var(--text-3);margin-top:2px}
-.menu-status{margin-top:8px}
+.menu-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.menu-name{font-size:16px;font-weight:700;word-break:break-word;line-height:1.2}
+.menu-login{font-size:11px;color:var(--text-3)}
+.menu-status{margin-top:2px}
 html.win2k .menu-name,html.win2k .menu-login{color:#000}
+
 .account-switcher{padding:10px 14px;border-bottom:1px solid var(--glass-line);display:flex;flex-direction:column;gap:6px}
 .acc-item{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:var(--glass-base);border:1px solid var(--glass-line);cursor:pointer}
 .acc-item.active{border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.1)}
@@ -159,6 +181,7 @@ html.win2k .acc-avatar{border-radius:0;border:1px solid #808080}
 html.win2k .acc-del{color:#c00000}
 .acc-add{padding:6px;border-radius:10px;border:1px dashed rgba(var(--accent-rgb),.4);color:var(--accent);font-size:11px;font-weight:700;text-align:center;cursor:pointer}
 html.win2k .acc-add{border-radius:0;border:1px dashed #808080;color:#0a246a}
+
 .menu-items{padding:12px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
 .menu-item{padding:12px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:13.5px}
 .menu-item:hover{background:var(--glass-base)}
@@ -166,6 +189,7 @@ html.win2k .menu-item{border-radius:0;padding:5px 10px}
 html.win2k .menu-item:hover{background:#0a246a;color:#fff}
 .menu-item .mi-icon{font-size:18px;width:22px;text-align:center}
 .menu-item .mi-label{flex:1}
+
 .menu-footer{padding:16px 20px 24px;border-top:1px solid var(--glass-line);font-size:10px;color:var(--text-3);text-align:center;font-style:italic}
 html.win2k .menu-footer{border-top:1px solid #808080;color:#4a4a4a;font-style:normal}
 .stat-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
@@ -300,13 +324,13 @@ html.win2k .modal-close{border-radius:0;border:2px outset #fff;background:#d4d0c
 .modal-body{padding:16px 18px 20px;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.5) transparent}
 .setting-section{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin:14px 0 8px}
 .setting-section:first-child{margin-top:0}
-html.win2k .setting-section{color:#0a246a;text-transform:none;font-weight:700}
+html.win2k .setting-section{color:#0a246a;text-transform:none}
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .theme-btn{padding:12px 10px;border-radius:12px;background:var(--glass-base);border:1px solid var(--glass-line);text-align:center;font-size:11px;cursor:pointer;color:var(--text)}
 .theme-btn.active{border-color:var(--accent);background:rgba(var(--accent-rgb),.15);color:var(--accent)}
 html.win2k .theme-btn{border-radius:0;border:2px outset #fff;background:#d4d0c8;color:#000}
 html.win2k .theme-btn.active{border-style:inset;background:#c0bcb4;color:#0a246a}
-.setting-row{padding:12px 4px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--glass-line);font-size:13.5px}
+.setting-row{padding:12px 4px;display:flex;align-items:center;justify-content:space-between;font-size:13.5px}
 .toggle{font-size:11px;padding:5px 12px;border-radius:10px;background:var(--glass-base);border:1px solid var(--glass-line);cursor:pointer;color:var(--text)}
 .toggle.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);border:none}
 html.win2k .toggle{border-radius:0;border:2px outset #fff;background:#d4d0c8;color:#000}
@@ -435,9 +459,11 @@ html.win2k .quote{background:#e8e4dc;border-left:3px solid #0a246a;color:#3a3a3a
 .info-status.off{color:var(--text-3)}
 .info-ach-title{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin:14px 0 8px}
 .info-ach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.info-ach{background:var(--glass-base);border:1px solid var(--glass-line);border-radius:10px;padding:8px 4px;text-align:center;font-size:9px;color:var(--text-2)}
+.info-ach{background:var(--glass-base);border:1px solid var(--glass-line);border-radius:10px;padding:8px 4px;text-align:center;font-size:9px;color:var(--text-2);cursor:pointer;transition:transform .15s}
+.info-ach:active{transform:scale(.95)}
 .info-ach.locked{opacity:.35}
 .info-ach .ia-ico{font-size:20px;display:block;margin-bottom:2px}
+.info-ach .ia-name{font-size:8px;line-height:1.1;margin-top:2px}
 html.win2k .info-ach{border-radius:0;border:1px solid #808080;background:#ece9d8;color:#000}
 
 .diag-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--glass-line);font-size:12px}
@@ -456,70 +482,60 @@ html.win2k .lang-current b{color:#0a246a}
 .lang-row input{flex:2;margin:0 !important;padding:8px 10px !important;font-size:12px !important}
 .gs-avatar-hint{font-size:9px;color:var(--text-3);text-align:center;margin-bottom:8px;text-transform:uppercase}
 
-/* ═══════════ РЕДАКТОР ТЕМ ═══════════ */
-.theme-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:160px;overflow-y:auto}
-.theme-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--glass-base);border:1px solid var(--glass-line);cursor:pointer}
-.theme-item.active{border-color:var(--accent);background:rgba(var(--accent-rgb),.15)}
-.theme-item .ti-swatch{width:24px;height:24px;border-radius:6px;flex-shrink:0;border:1px solid var(--glass-line)}
-.theme-item .ti-name{flex:1;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.theme-item .ti-del{background:none;border:none;color:#ff5566;cursor:pointer;font-size:14px}
-html.win2k .theme-item{border-radius:0;border:2px outset #fff;background:#d4d0c8}
-html.win2k .theme-item.active{border-style:inset;background:#c0bcb4}
-html.win2k .theme-item .ti-swatch{border-radius:0}
-.theme-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
-.theme-tools .list-btn{margin:0}
-.theme-vars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-.tv-row{display:flex;align-items:center;gap:6px}
-.tv-row input[type="color"]{width:34px;height:30px;padding:1px;border-radius:8px;border:1px solid var(--glass-line);background:var(--glass-base);cursor:pointer;flex-shrink:0}
-.tv-row .tv-lbl{flex:1;font-size:10px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tv-row .tv-hex{width:74px;margin:0 !important;padding:6px 8px !important;font-size:11px !important;text-align:center}
-html.win2k .tv-row input[type="color"]{border-radius:0;border:2px inset #fff}
-html.win2k .tv-row .tv-hex{border-radius:0;border:2px inset #fff;background:#fff;color:#000}
-.theme-wall{height:90px;border-radius:14px;border:1px solid var(--glass-line);margin-bottom:8px;overflow:hidden}
-html.win2k .theme-wall{border-radius:0;border:2px inset #fff}
-.theme-preview{height:60px;border-radius:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:1px solid var(--glass-line)}
-.theme-retro-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px}
-.theme-retro-row input{width:20px;height:20px;accent-color:var(--accent)}
+/* ═══════════ ПРОФИЛЬ: ава слева + текст справа ═══════════ */
+.profile-sheet .modal-body{padding:0}
+.profile-hero{position:relative}
+.ph-banner{height:170px;position:relative}
+.ph-fade{position:absolute;left:0;right:0;bottom:-1px;height:72px;background:linear-gradient(180deg,transparent,var(--bg-1));pointer-events:none;z-index:1}
+.ph-body{position:relative;padding:0 18px 6px;margin-top:-44px;z-index:2}
+.ph-row{display:flex;align-items:center;gap:14px}
+.ph-avatar{width:72px;height:72px;flex-shrink:0;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--on-accent);position:relative;overflow:visible;border:3px solid var(--bg-1)}
+.ph-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+html.win2k .ph-avatar{border-radius:0;border:2px inset #fff;background:#c0bcb4;color:#000}
+.ph-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ph-name{font-size:17px;font-weight:800;word-break:break-word;line-height:1.2}
+.ph-login{font-size:11px;color:var(--text-3)}
+.ph-status{font-size:12.5px;margin-top:2px}
+.ph-online{font-size:10.5px;margin-top:4px;color:var(--success)}
+.ph-online.off{color:var(--text-3)}
+.ph-content{padding:14px 18px 20px}
+.ph-section-title{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;margin:16px 0 8px}
+.ph-empty{font-size:11px;color:var(--text-4);text-align:center;padding:14px;border:1px dashed var(--glass-line);border-radius:12px}
 
-/* ═══════════ WINDOWS 2000 — ДОПОЛНИТЕЛЬНО ═══════════ */
-html.win2k .search-bar-wrap input::placeholder,html.win2k .chat-input-bar input::placeholder,html.win2k .chat-search-bar input::placeholder,html.win2k .login-input::placeholder{color:#808080}
-html.win2k .contact-list,html.win2k .chat-messages,html.win2k .modal-body,html.win2k .menu-content,html.win2k .theme-list,html.win2k .emoji-grid,html.win2k .lang-row,html.win2k #gsMembersList,html.win2k #groupMembersList{scrollbar-color:#808080 #d4d0c8}
-html.win2k .contact-list::-webkit-scrollbar,html.win2k .chat-messages::-webkit-scrollbar,html.win2k .modal-body::-webkit-scrollbar,html.win2k .menu-content::-webkit-scrollbar,html.win2k .theme-list::-webkit-scrollbar,html.win2k .emoji-grid::-webkit-scrollbar,html.win2k .lang-row::-webkit-scrollbar,html.win2k #gsMembersList::-webkit-scrollbar,html.win2k #groupMembersList::-webkit-scrollbar{width:16px}
-html.win2k .contact-list::-webkit-scrollbar-track,html.win2k .chat-messages::-webkit-scrollbar-track,html.win2k .modal-body::-webkit-scrollbar-track,html.win2k .menu-content::-webkit-scrollbar-track{background:#d4d0c8;border-left:1px solid #808080}
-html.win2k .contact-list::-webkit-scrollbar-thumb,html.win2k .chat-messages::-webkit-scrollbar-thumb,html.win2k .modal-body::-webkit-scrollbar-thumb,html.win2k .menu-content::-webkit-scrollbar-thumb,html.win2k .theme-list::-webkit-scrollbar-thumb,html.win2k .emoji-grid::-webkit-scrollbar-thumb{background:#c0bcb4;border:2px outset #fff}
-html.win2k .channel-card{border-radius:0;border:2px outset #fff;background:#d4d0c8}
-html.win2k .cc-avatar{border-radius:0;border:1px solid #808080;background:#c0bcb4;color:#0a246a}
-html.win2k .cc-name{color:#000}
-html.win2k .cc-sub{color:#4a4a4a}
-html.win2k .cc-go{color:#0a246a}
-html.win2k .ph-name{color:#000}
-html.win2k .ph-login{color:#4a4a4a}
-html.win2k .ph-online{color:#008000}
-html.win2k .ph-online.off{color:#4a4a4a}
-html.win2k .ph-empty{border-radius:0;border:1px dashed #808080;color:#4a4a4a}
-html.win2k .banner-preview{border-radius:0;border:2px inset #fff}
-html.win2k .color-row input[type="color"]{border-radius:0;border:2px inset #fff}
-html.win2k .color-preview{border-radius:0;border:2px inset #fff;background:#fff;color:#000}
-html.win2k .menu-footer{background:#d4d0c8}
-html.win2k .profile-hero .ph-banner{border-bottom:2px outset #fff}
-html.win2k .profile-hero .ph-fade{background:linear-gradient(180deg,transparent,#d4d0c8)}
-html.win2k .profile-sheet .modal-body{background:#d4d0c8}
-html.win2k .profile-sheet .ph-content{background:#d4d0c8}
-html.win2k .profile-sheet .ph-body{background:#d4d0c8}
-html.win2k .profile-sheet .ph-avatar{border:2px inset #fff;background:#c0bcb4;color:#000}
-html.win2k .mh-body{background:#d4d0c8}
-html.win2k .menu-header{background:#d4d0c8}
-html.win2k .account-switcher{border-bottom:1px solid #808080}
-html.win2k .menu-items{background:#d4d0c8}
-html.win2k .modal-box{background:#d4d0c8}
-html.win2k .modal-body{background:#d4d0c8;color:#000}
-html.win2k .login-box .login-input{background:#fff}
-html.win2k .theme-btn{color:#000}
-html.win2k .emoji-panel{color:#000}
-html.win2k .fmt-bar{color:#000}
-html.win2k .load-more-btn{color:#0a246a}
-html.win2k .gh-btn{font-weight:700}
-html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
+.channel-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--glass-base);border:1px solid var(--glass-line);cursor:pointer;transition:all .15s}
+.channel-card:active{transform:scale(.98);background:rgba(255,255,255,.1)}
+.cc-avatar{width:46px;height:46px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;overflow:hidden}
+.cc-avatar img{width:100%;height:100%;object-fit:cover}
+.cc-body{flex:1;min-width:0}
+.cc-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-sub{font-size:11px;color:var(--text-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-go{color:var(--accent);font-size:22px;flex-shrink:0}
+
+.banner-preview{height:90px;border-radius:14px;border:1px solid var(--glass-line);margin-bottom:8px;overflow:hidden}
+
+.color-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.color-row input[type="color"]{width:52px;height:44px;padding:2px;border-radius:12px;border:1px solid var(--glass-line);background:var(--glass-base);cursor:pointer;flex-shrink:0}
+.color-preview{flex:1;font-weight:700;font-size:15px;text-align:center;padding:11px;border-radius:12px;background:var(--glass-base);border:1px solid var(--glass-line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.acc-mgmt-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--glass-line)}
+.acc-mgmt-section .setting-section{margin-top:0}
+
+/* ═══════════ МОДАЛКА ДОСТИЖЕНИЯ ═══════════ */
+.ach-detail-icon{font-size:64px;text-align:center;margin-bottom:12px}
+.ach-detail-name{font-size:20px;font-weight:800;text-align:center;margin-bottom:8px;color:var(--accent)}
+.ach-detail-desc{font-size:13px;text-align:center;color:var(--text-2);margin-bottom:16px;line-height:1.5}
+.ach-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ach-stat{background:var(--glass-base);border:1px solid var(--glass-line);border-radius:10px;padding:10px;text-align:center}
+.ach-stat .as-val{font-size:18px;font-weight:700;color:var(--accent)}
+.ach-stat .as-lbl{font-size:10px;color:var(--text-3);margin-top:2px}
+html.win2k .ach-stat{border-radius:0;border:1px solid #808080;background:#ece9d8}
+html.win2k .ach-stat .as-val{color:#0a246a}
+
+/* ═══════════ СКРОЛЛБАРЫ ═══════════ */
+.contact-list::-webkit-scrollbar,.chat-messages::-webkit-scrollbar,.modal-body::-webkit-scrollbar,.menu-content::-webkit-scrollbar,#langRows::-webkit-scrollbar,.emoji-grid::-webkit-scrollbar,#gsMembersList::-webkit-scrollbar,#groupMembersList::-webkit-scrollbar,.theme-list::-webkit-scrollbar{width:4px}
+.contact-list::-webkit-scrollbar-track,.chat-messages::-webkit-scrollbar-track,.modal-body::-webkit-scrollbar-track,.menu-content::-webkit-scrollbar-track{background:transparent}
+.contact-list::-webkit-scrollbar-thumb,.chat-messages::-webkit-scrollbar-thumb,.modal-body::-webkit-scrollbar-thumb,.menu-content::-webkit-scrollbar-thumb,#langRows::-webkit-scrollbar-thumb,.emoji-grid::-webkit-scrollbar-thumb,#gsMembersList::-webkit-scrollbar-thumb,#groupMembersList::-webkit-scrollbar-thumb,.theme-list::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb),.5);border-radius:2px}
+.contact-list::-webkit-scrollbar-thumb:hover,.modal-body::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 </style>
 </head>
 <body>
@@ -541,7 +557,7 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
     </div>
     <div class="brand-block">
       <div class="brand-name">Криста.Net</div>
-      <div class="brand-sub">v4.72</div>
+      <div class="brand-sub">v4.73</div>
     </div>
     <button class="icon-btn accent" id="createBtn" title="Создать">✏️</button>
   </div>
@@ -613,9 +629,11 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
         <div class="mh-banner banner-fill banner-default" id="menuBanner"></div>
         <div class="mh-body">
           <div class="menu-avatar" id="menuAvatar">?</div>
-          <div class="menu-name" id="menuName">Ник</div>
-          <div class="menu-login" id="menuLogin">@login</div>
-          <div class="menu-status status-chip empty" id="menuStatus">● в сети</div>
+          <div class="menu-info">
+            <div class="menu-name" id="menuName">Ник</div>
+            <div class="menu-login" id="menuLogin">@login</div>
+            <div class="menu-status status-chip empty" id="menuStatus">● в сети</div>
+          </div>
         </div>
       </div>
 
@@ -666,13 +684,10 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
       <div class="modal-body">
         <div class="setting-section" data-i18n="set.theme">Тема</div>
         <div class="theme-grid" id="themeGrid"></div>
-        <button class="list-btn" onclick="openThemeEditor()"><span class="ico">🎨</span><span class="lbl" data-i18n="set.themeEditor">Редактор тем</span></button>
-        <div class="setting-section" data-i18n="set.behavior">Поведение</div>
-        <div class="setting-row"><span data-i18n="set.sound">Звуки</span> <span class="toggle on" id="toggleSound" onclick="toggleSound()">ВКЛ</span></div>
-        <div class="setting-row"><span data-i18n="set.vib">Вибрация</span> <span class="toggle on" id="toggleVib" onclick="toggleVibration()">ВКЛ</span></div>
-        <div class="setting-row" style="cursor:pointer" onclick="openLangEditor()"><span data-i18n="set.language">Язык и перевод</span> <span>›</span></div>
         <div class="setting-section" data-i18n="set.font">Шрифт</div>
         <div id="fontList"></div>
+        <div class="setting-section" data-i18n="set.language">Язык и перевод</div>
+        <div class="list-btn" style="cursor:pointer" onclick="openLangEditor()"><span class="ico">🌐</span><span class="lbl" data-i18n="set.language">Открыть редактор</span></div>
         <div class="setting-section" data-i18n="set.wallpaper">Обои чата</div>
         <button class="list-btn" onclick="document.getElementById('wallFileInput').click()"><span class="ico">🖼️</span><span class="lbl" data-i18n="set.wallUpload">Загрузить</span></button>
         <input type="file" id="wallFileInput" accept="image/*" style="display:none">
@@ -691,40 +706,12 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
     </div>
   </div>
 
-  <div class="modal" id="themeEditorModal">
-    <div class="modal-box">
-      <div class="modal-header"><div class="modal-title" data-i18n="te.title">Редактор тем</div><button class="modal-close" onclick="closeModal('themeEditorModal')">✕</button></div>
-      <div class="modal-body">
-        <div class="theme-list" id="themeList"></div>
-        <div class="theme-tools">
-          <button class="list-btn" onclick="createTheme()"><span class="ico">➕</span><span class="lbl" data-i18n="te.create">Создать</span></button>
-          <button class="list-btn" onclick="document.getElementById('themeImportInput').click()"><span class="ico">📥</span><span class="lbl" data-i18n="te.import">Импорт</span></button>
-          <button class="list-btn" onclick="exportTheme()"><span class="ico">📤</span><span class="lbl" data-i18n="te.export">Экспорт</span></button>
-          <button class="list-btn danger" id="themeDeleteBtn" onclick="deleteTheme()"><span class="ico">🗑️</span><span class="lbl" data-i18n="te.delete">Удалить</span></button>
-        </div>
-        <input type="file" id="themeImportInput" accept=".json,application/json" style="display:none">
-        <div class="theme-preview" id="themePreviewBox">Предпросмотр</div>
-        <label data-i18n="te.name">Название темы</label>
-        <input type="text" id="themeNameInput" maxlength="30">
-        <div class="theme-retro-row"><input type="checkbox" id="themeRetroCheck"><span data-i18n="te.retro">Стиль Windows 2000</span></div>
-        <div class="setting-section" data-i18n="te.wallpaper">Обои темы</div>
-        <div class="theme-wall banner-fill banner-default" id="themeWallPreview"></div>
-        <button class="list-btn" onclick="document.getElementById('themeWallInput').click()"><span class="ico">🖼️</span><span class="lbl" data-i18n="te.wallUpload">Загрузить обои</span></button>
-        <input type="file" id="themeWallInput" accept="image/*" style="display:none">
-        <button class="list-btn" id="themeWallClearBtn" style="display:none" onclick="clearThemeWall()"><span class="ico">🚫</span><span class="lbl" data-i18n="te.wallClear">Убрать обои</span></button>
-        <div class="setting-section" data-i18n="te.colors">Цвета</div>
-        <div class="theme-vars" id="themeVarsGrid"></div>
-      </div>
-      <div class="modal-actions"><button onclick="closeModal('themeEditorModal')" data-i18n="common.cancel">Отмена</button><button class="primary" onclick="saveTheme()" data-i18n="common.save">Сохранить</button></div>
-    </div>
-  </div>
-
   <div class="modal" id="profileModal">
     <div class="modal-box">
       <div class="modal-header"><div class="modal-title" data-i18n="prof.title">Аккаунт</div><button class="modal-close" onclick="closeModal('profileModal')">✕</button></div>
       <div class="modal-body">
         <div style="text-align:center;margin-bottom:14px">
-          <div id="profileAvatarBig" style="width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:inline-flex;align-items:center;justify-content:center;font-size:32px;overflow:visible;color:var(--on-accent)">?</div>
+          <div id="profileAvatarBig" style="width:80px;height:80px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:inline-flex;align-items:center;justify-content:center;font-size:32px;overflow:visible;color:var(--on-accent)">?</div>
         </div>
         <label data-i18n="prof.avatar">Аватар</label>
         <button class="list-btn" onclick="document.getElementById('avatarFileInput').click()"><span class="ico">🖼️</span><span class="lbl" data-i18n="prof.upload">Загрузить</span></button>
@@ -735,7 +722,6 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
           <div class="theme-btn" data-frame="sparkle" data-i18n="prof.frameSparkle">Блеск</div><div class="theme-btn" data-frame="vine" data-i18n="prof.frameVine">Лоза</div><div class="theme-btn" data-frame="flower" data-i18n="prof.frameFlower">Цветы</div>
         </div>
         <label data-i18n="prof.emoji">Эмодзи</label><input type="text" id="profileEmoji" placeholder="🍑" maxlength="4" style="text-align:center;font-size:22px">
-        <label data-i18n="prof.nick">Ник</label><input type="text" id="profileName" placeholder="Ник" maxlength="30">
         <label data-i18n="prof.color">Цвет ника</label>
         <div class="color-row">
           <input type="color" id="profileNickColor" value="#ff3b30">
@@ -856,8 +842,27 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
   <div class="modal" id="achievementsModal">
     <div class="modal-box">
       <div class="modal-header"><div class="modal-title" data-i18n="ach.title">Достижения</div><button class="modal-close" onclick="closeModal('achievementsModal')">✕</button></div>
-      <div class="modal-body"><div id="achGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div></div>
+      <div class="modal-body">
+        <div id="achGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+      </div>
       <div class="modal-actions"><button class="danger" onclick="resetAchievements()" data-i18n="ach.reset">Сбросить</button><button class="primary" onclick="closeModal('achievementsModal')" data-i18n="common.close">Закрыть</button></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДЕТАЛЕЙ ДОСТИЖЕНИЯ -->
+  <div class="modal" id="achDetailModal">
+    <div class="modal-box">
+      <div class="modal-header"><div class="modal-title" data-i18n="ach.detailTitle">Достижение</div><button class="modal-close" onclick="closeModal('achDetailModal')">✕</button></div>
+      <div class="modal-body" style="text-align:center">
+        <div class="ach-detail-icon" id="achDetailIcon">🏆</div>
+        <div class="ach-detail-name" id="achDetailName">—</div>
+        <div class="ach-detail-desc" id="achDetailDesc">—</div>
+        <div class="ach-detail-stats">
+          <div class="ach-stat"><div class="as-val" id="achDetailOwners">—</div><div class="as-lbl" data-i18n="ach.owners">Обладателей</div></div>
+          <div class="ach-stat"><div class="as-val" id="achDetailPercent">—</div><div class="as-lbl" data-i18n="ach.percent">Процент</div></div>
+        </div>
+      </div>
+      <div class="modal-actions"><button class="primary" onclick="closeModal('achDetailModal')" data-i18n="common.close">Закрыть</button></div>
     </div>
   </div>
 
@@ -941,7 +946,7 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
   <div class="login-box">
     <svg class="login-logo"><use href="#krista-logo"/></svg>
     <div class="login-title">Криста.Net</div>
-    <div class="login-sub" data-i18n="login.version">Версия 4.72</div>
+    <div class="login-sub" data-i18n="login.version">Версия 4.73</div>
     <div class="login-tabs">
       <button class="active" id="tabLoginBtn" onclick="switchAuthTab('login')" data-i18n="auth.loginTab">ВХОД</button>
       <button id="tabRegBtn" onclick="switchAuthTab('reg')" data-i18n="auth.regTab">РЕГИСТРАЦИЯ</button>
@@ -969,20 +974,19 @@ html.win2k .gh-btn:hover{background:#c0bcb4;border-style:inset}
 </svg>
 
 <script>
-// ВСТАВЛЯЙ SCRIPT СЮДА!!!
-// ═══════════ КРИСТА.NET · КЛИЕНТ v4.72 · ЧАСТЬ 2a ═══════════
+// ═══════════ КРИСТА.NET · КЛИЕНТ v4.73 · ЧАСТЬ 1 ═══════════
 
 // ── Полифиллы + отладчик ──
 if (!window.CSS) window.CSS = {};
 if (!CSS.escape) CSS.escape = v => String(v).replace(/([^\w-])/g, '\\$1');
 
 (function(){
-  const need=['emojiToggleBtn','chatBack','sendBtn','msgInput','authPassword','authConfirm','chatMenuBtn','chatAvatar','chatInfoBlock','globalSearchInput','menuBtn','menuBackdrop','createBtn','fileInput','avatarFileInput','bannerFileInput','wallFileInput','gsAvatarInput','editFileInput','forwardSearchInput','langImportInput','langFilter','fmtToggleBtn','fmtBar','chatSearchBtn','chatSearchInput','mbCancel','mbDelete','mbForward','avatarFrameGrid','profileNickColor','profileName','themeNameInput','themeRetroCheck','themeWallPreview','themeWallInput','themeWallClearBtn','themeVarsGrid','themePreviewBox','themeList','themeEditorModal','themeImportInput','themeDeleteBtn'];
+  const need=['emojiToggleBtn','chatBack','sendBtn','msgInput','authPassword','authConfirm','chatMenuBtn','chatAvatar','chatInfoBlock','globalSearchInput','menuBtn','menuBackdrop','createBtn','fileInput','avatarFileInput','bannerFileInput','wallFileInput','gsAvatarInput','editFileInput','forwardSearchInput','fmtToggleBtn','fmtBar','chatSearchBtn','chatSearchInput','mbCancel','mbDelete','mbForward','avatarFrameGrid','profileNickColor','profileName'];
   need.forEach(id=>{if(!document.getElementById(id)){const d=document.createElement('div');d.id=id;d.style.display='none';document.body.appendChild(d);}});
 })();
 
 window.__KR_DEBUG__=[];
-const KR_IDS=['emojiToggleBtn','chatBack','sendBtn','msgInput','authPassword','authConfirm','chatMenuBtn','chatAvatar','chatInfoBlock','globalSearchInput','menuBtn','menuBackdrop','createBtn','fileInput','avatarFileInput','bannerFileInput','wallFileInput','gsAvatarInput','editFileInput','forwardSearchInput','langImportInput','langFilter','fmtToggleBtn','fmtBar','chatSearchBtn','chatSearchInput','mbCancel','mbDelete','mbForward','avatarFrameGrid','profileNickColor','profileName','themeNameInput','themeRetroCheck','themeWallPreview','themeWallInput','themeWallClearBtn','themeVarsGrid','themePreviewBox','themeList','themeEditorModal','themeImportInput','themeDeleteBtn'];
+const KR_IDS=['emojiToggleBtn','chatBack','sendBtn','msgInput','authPassword','authConfirm','chatMenuBtn','chatAvatar','chatInfoBlock','globalSearchInput','menuBtn','menuBackdrop','createBtn','fileInput','avatarFileInput','bannerFileInput','wallFileInput','gsAvatarInput','editFileInput','forwardSearchInput','fmtToggleBtn','fmtBar','chatSearchBtn','chatSearchInput','mbCancel','mbDelete','mbForward','avatarFrameGrid','profileNickColor','profileName'];
 function showKRErrors(){
   let box=document.getElementById('krDebug');
   if(!box){box=document.createElement('div');box.id='krDebug';box.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#3a0000;color:#ffdddd;font:12px monospace;padding:10px;max-height:40%;overflow:auto;white-space:pre-wrap';document.body.appendChild(box);}
@@ -994,7 +998,7 @@ window.addEventListener('unhandledrejection',e=>{window.__KR_DEBUG__.push('Promi
 setTimeout(()=>{if(!document.getElementById('loginScreen').classList.contains('active')&&!document.getElementById('app').style.display){window.__KR_DEBUG__.push('init() не дошёл до конца');showKRErrors();}},4000);
 
 // ── Константы ──
-const VERSION_STR='4.72';
+const VERSION_STR='4.73';
 const WS_URL=(location.protocol==='https:'?'wss://':'ws://')+location.host;
 const MAX_FILE_SIZE=20*1024*1024;
 const EDIT_WINDOW_MS=48*60*60*1000;
@@ -1004,28 +1008,29 @@ const TG_BOT_USERNAME='Krista_server_bot';
 const MSG_PAGE_SIZE=100;
 
 const ACHIEVEMENTS_META={
-  first_message:{icon:'🎯',name:'Первое слово'},chatter_100:{icon:'💬',name:'Болтун'},chatter_1000:{icon:'📢',name:'Оратор'},
-  first_group:{icon:'👥',name:'Создатель'},first_channel:{icon:'📡',name:'Вещатель'},theme_master:{icon:'🎨',name:'Эстет'},
-  popular:{icon:'🔥',name:'Популярный'},night_owl:{icon:'🦉',name:'Полуночник'},curator:{icon:'📎',name:'Куратор'},
-  lang_master:{icon:'🌐',name:'Языковед'},cipher_master:{icon:'🔒',name:'Шифровальщик'},veteran:{icon:'⭐',name:'Ветеран'},
-  editor:{icon:'✏️',name:'Редактор'},forwarder:{icon:'↪️',name:'Курьер'},group_master:{icon:'🎪',name:'Клан'},
-  reaction_giver:{icon:'👍',name:'Реакционер'},emoji_lover:{icon:'😊',name:'Стикерхолик'},early_bird:{icon:'🌅',name:'Ранняя пташка'},
-  marathoner:{icon:'🏃',name:'Марафонец'},channel_admin:{icon:'📝',name:'Редактор канала'},
-  thread_creator:{icon:'🧵',name:'Тредмейкер'},thread_reply:{icon:'💬',name:'Собеседник'}
+  first_message:{icon:'🎯',name:'Первое слово',desc:'Отправь первое сообщение в любом чате'},
+  chatter_100:{icon:'💬',name:'Болтун',desc:'Отправь 100 сообщений'},
+  chatter_1000:{icon:'📢',name:'Оратор',desc:'Отправь 1000 сообщений'},
+  first_group:{icon:'👥',name:'Создатель',desc:'Создай первую группу'},
+  first_channel:{icon:'📡',name:'Вещатель',desc:'Создай первый канал'},
+  theme_master:{icon:'🎨',name:'Эстет',desc:'Смени тему оформления'},
+  popular:{icon:'🔥',name:'Популярный',desc:'Получи 10 реакций на свои сообщения'},
+  night_owl:{icon:'🦉',name:'Полуночник',desc:'Отправь сообщение между 3 и 5 часами ночи'},
+  curator:{icon:'📎',name:'Куратор',desc:'Загрузи 5 файлов'},
+  lang_master:{icon:'🌐',name:'Языковед',desc:'Создай свой язык (функция удалена в v4.73)'},
+  cipher_master:{icon:'🔒',name:'Шифровальщик',desc:'Используй язык-шифр (функция удалена в v4.73)'},
+  veteran:{icon:'⭐',name:'Ветеран',desc:'Заходи 7 дней подряд'},
+  editor:{icon:'✏️',name:'Редактор',desc:'Отредактируй 10 сообщений'},
+  forwarder:{icon:'↪️',name:'Курьер',desc:'Перешли 20 сообщений'},
+  group_master:{icon:'🎪',name:'Клан',desc:'Создай 5 групп'},
+  reaction_giver:{icon:'👍',name:'Реакционер',desc:'Поставь 50 реакций'},
+  emoji_lover:{icon:'😊',name:'Стикерхолик',desc:'Отправь 50 колобков'},
+  early_bird:{icon:'🌅',name:'Ранняя пташка',desc:'Отправь сообщение между 6 и 7 утра'},
+  marathoner:{icon:'🏃',name:'Марафонец',desc:'Заходи 30 дней подряд'},
+  channel_admin:{icon:'📝',name:'Редактор канала',desc:'Опубликуй пост в канале через бота'},
+  thread_creator:{icon:'🧵',name:'Тредмейкер',desc:'Создай первую тему (функция в разработке)'},
+  thread_reply:{icon:'💬',name:'Собеседник',desc:'Ответь в тредсе (функция в разработке)'}
 };
-
-// ── ВСТРОЕННЫЕ ТЕМЫ ──
-const BUILTIN_THEMES={
-  sunset:{name:'Sunset',retro:false,vars:{'--accent':'#ffb46b','--accent-2':'#ff8844','--accent-rgb':'255,180,107','--on-accent':'#2a0a20','--accent-glow':'rgba(255,180,107,.5)','--text':'#fdf0e5','--text-2':'rgba(253,240,229,.82)','--text-3':'rgba(253,240,229,.55)','--text-4':'rgba(253,240,229,.35)','--glass-base':'rgba(255,255,255,.08)','--glass-line':'rgba(255,255,255,.3)','--bg-1':'#2a0a20','--bg-2':'#4a1a30','--bg-3':'#1a0810','--success':'#43e97b','--danger':'#ff5566'}},
-  classic:{name:'Classic',retro:false,vars:{'--accent':'#6fb7ff','--accent-2':'#1084d0','--accent-rgb':'111,183,255','--on-accent':'#001433','--accent-glow':'rgba(111,183,255,.45)','--text':'#f2f7ff','--text-2':'rgba(242,247,255,.85)','--text-3':'rgba(242,247,255,.6)','--text-4':'rgba(242,247,255,.4)','--glass-base':'rgba(255,255,255,.12)','--glass-line':'rgba(255,255,255,.35)','--bg-1':'#0a4a7f','--bg-2':'#1565a0','--bg-3':'#0a3050','--success':'#43e97b','--danger':'#ff5566'}},
-  oldschool:{name:'Oldschool',retro:false,vars:{'--accent':'#b4ff00','--accent-2':'#80e000','--accent-rgb':'180,255,0','--on-accent':'#001a00','--accent-glow':'rgba(180,255,0,.8)','--text':'#eeffd6','--text-2':'rgba(238,255,214,.85)','--text-3':'rgba(238,255,214,.58)','--text-4':'rgba(238,255,214,.38)','--glass-base':'rgba(180,255,0,.08)','--glass-line':'rgba(180,255,0,.36)','--bg-1':'#0a1410','--bg-2':'#051008','--bg-3':'#020604','--success':'#43e97b','--danger':'#ff5566'}},
-  watermelon:{name:'Арбузная',retro:false,vars:{'--accent':'#ff3d6e','--accent-2':'#2b9348','--accent-rgb':'255,61,110','--on-accent':'#fff','--accent-glow':'rgba(255,61,110,.5)','--text':'#fff5f8','--text-2':'rgba(255,245,248,.85)','--text-3':'rgba(255,245,248,.6)','--text-4':'rgba(255,245,248,.4)','--glass-base':'rgba(255,255,255,.12)','--glass-line':'rgba(255,255,255,.4)','--bg-1':'#5c0a28','--bg-2':'#2b9348','--bg-3':'#0e3a1a','--success':'#43e97b','--danger':'#ff5566'}},
-  coffee:{name:'Кофе',retro:false,vars:{'--accent':'#d8b878','--accent-2':'#a8843c','--accent-rgb':'216,184,120','--on-accent':'#1a1206','--accent-glow':'rgba(216,184,120,.45)','--text':'#e6d7b3','--text-2':'rgba(230,215,179,.82)','--text-3':'rgba(230,215,179,.55)','--text-4':'rgba(230,215,179,.35)','--glass-base':'rgba(216,184,120,.07)','--glass-line':'rgba(216,184,120,.28)','--bg-1':'#161008','--bg-2':'#241a0e','--bg-3':'#0d0904','--success':'#7fc97f','--danger':'#d97a6c'}},
-  retro:{name:'Ретро',retro:true,vars:{'--accent':'#0a5bd8','--accent-2':'#3a6ea5','--accent-rgb':'10,91,216','--on-accent':'#fff','--accent-glow':'rgba(58,110,165,.5)','--text':'#000','--text-2':'#1a1a1a','--text-3':'#4a4a4a','--text-4':'#7a7a7a','--glass-base':'#d4d0c8','--glass-line':'#808080','--bg-1':'#d4d0c8','--bg-2':'#c0bcb4','--bg-3':'#3a6ea5','--success':'#008000','--danger':'#c00000'}}
-};
-
-const THEME_VAR_KEYS=['--accent','--accent-2','--accent-rgb','--on-accent','--accent-glow','--text','--text-2','--text-3','--text-4','--glass-base','--glass-line','--bg-1','--bg-2','--bg-3','--success','--danger'];
-const THEME_VAR_LABELS={'--accent':'Акцент','--accent-2':'Акцент 2','--accent-rgb':'Акцент RGB','--on-accent':'Текст на акценте','--accent-glow':'Свечение','--text':'Текст','--text-2':'Текст 2','--text-3':'Текст 3','--text-4':'Текст 4','--glass-base':'Стекло','--glass-line':'Линия','--bg-1':'Фон 1','--bg-2':'Фон 2','--bg-3':'Фон 3','--success':'Успех','--danger':'Ошибка'};
 
 // ── Утилиты ──
 const $=id=>document.getElementById(id);
@@ -1081,12 +1086,12 @@ function renderKolobki(text){
   return s;
 }
 
-// ── Локализация ──
+// ── Локализация (упрощённая: только ru/en) ──
 const BASE_LOCALES={
 ru:{
-'app.name':'Криста.Net','login.version':'Версия 4.72',
+'app.name':'Криста.Net','login.version':'Версия 4.73',
 'accounts.add':'Добавить аккаунт','accounts.max':'Максимум 5 аккаунтов','accounts.title':'Аккаунты',
-'ach.popup':'Достижение','ach.reset':'Сбросить','ach.title':'Достижения',
+'ach.popup':'Достижение','ach.reset':'Сбросить','ach.title':'Достижения','ach.detailTitle':'Достижение','ach.owners':'Обладателей','ach.percent':'Процент',
 'auth.hint':'Нет аккаунта?','auth.hintReg':'Регистрация','auth.loginLabel':'Логин','auth.loginTab':'ВХОД',
 'auth.nickLabel':'Ник','auth.passLabel':'Пароль','auth.regTab':'РЕГИСТРАЦИЯ','auth.submitLogin':'ВОЙТИ','auth.submitReg':'СОЗДАТЬ','auth.confirmPh':'Повтори пароль',
 'chat.msgPlaceholder':'Сообщение...','chat.poll':'Опросы','chat.search':'Поиск чата...','chat.send':'Отправить',
@@ -1114,8 +1119,6 @@ ru:{
 'infochat.title':'Информация','infouser.title':'Профиль',
 'install.btn':'Установить','install.sub':'Быстрый доступ','install.title':'Установить приложение','invite.title':'Приглашение',
 'invite.loginFirst':'Войди или зарегистрируйся — приглашение применится само',
-'lang.create':'Создать','lang.current':'Текущий язык:','lang.export':'Экспорт','lang.filter':'Поиск ключа...','lang.import':'Импорт','lang.title':'Язык и перевод',
-'lang.delete':'Удалить','lang.builtinHint':'Встроенный язык. Создай свой, чтобы редактировать строки.','lang.overwrite':'Такой язык уже есть. Перезаписать?',
 'nav.chats':'Чаты','nav.create':'Создать','nav.feed':'Лента','nav.search':'Поиск','nav.settings':'Настройки','nav.tg':'Наш Telegram-бот',
 'offline':'Нет соединения','offline.retry':'Повторить',
 'poll.add':'Добавить вариант','poll.anon':'Анонимный','poll.multi':'Несколько вариантов','poll.options':'Варианты (2-10)','poll.question':'Вопрос','poll.title':'Новый опрос',
@@ -1123,17 +1126,15 @@ ru:{
 'prof.status':'Статус','prof.frame':'Рамка','prof.frameNone':'Нет','prof.frameDevil':'Рога','prof.frameStar':'Звезда','prof.frameSparkle':'Блеск','prof.frameVine':'Лоза','prof.frameFlower':'Цветы',
 'profile.you':'Это вы',
 'search.placeholder':'Поиск...',
-'set.accent':'Акцентный цвет','set.account':'Аккаунт','set.accounts':'Аккаунты','set.appearance':'Оформление','set.badge':'Бейдж','set.behavior':'Поведение',
+'set.account':'Аккаунт','set.accounts':'Аккаунты','set.appearance':'Оформление','set.badge':'Бейдж','set.behavior':'Поведение',
 'set.blur':'Размытие','set.diag':'Диагностика','set.font':'Шрифт','set.home':'Главный экран','set.home.folders':'Папки','set.home.list':'Список',
-'set.language':'Язык и перевод','set.logout':'Выйти','set.myThemes':'Мои темы','set.notify':'Уведомления','set.other':'Действия','set.saveTheme':'Сохранить тему',
+'set.language':'Язык','set.logout':'Выйти','set.myThemes':'Мои темы','set.notify':'Уведомления','set.other':'Действия','set.saveTheme':'Сохранить тему',
 'set.sound':'Звуки','set.switchAcc':'Сменить аккаунт','set.tg':'Telegram','set.tgOpen':'Открыть @Krista_server_bot','set.tgUnlink':'Отвязать от бота',
 'set.theme':'Тема','set.themes':'Темы','set.title':'Настройки','set.vib':'Вибрация','set.wallClear':'Убрать','set.wallClear.main':'Убрать обои',
-'set.wallUpload':'Загрузить','set.wallUpload.main':'Загрузить обои','set.wallpaper':'Обои чата','set.data':'Данные','set.themeEditor':'Редактор тем',
+'set.wallUpload':'Загрузить','set.wallUpload.main':'Загрузить обои','set.wallpaper':'Обои чата','set.data':'Данные',
 'stat.accounts':'Аккаунтов:','stat.online':'Онлайн:','stat.messages':'Сообщений:',
 'tg.check':'Проверка','tg.title':'Уведомления в Telegram','tg.state':'Статус привязки','tg.link':'Привязать аккаунт к боту','tg.linked':'привязан ✓','tg.notlinked':'не привязан',
-'theme.classic':'Classic','theme.oldschool':'Oldschool','theme.watermelon':'Арбузная','theme.win7':'Win7','theme.sunset':'Sunset','theme.coffee':'Кофе','theme.retro':'Ретро','themes.title':'Темы',
-'te.title':'Редактор тем','te.create':'Создать','te.import':'Импорт','te.export':'Экспорт','te.delete':'Удалить','te.name':'Название темы','te.retro':'Стиль Windows 2000',
-'te.wallpaper':'Обои темы','te.wallUpload':'Загрузить обои','te.wallClear':'Убрать обои','te.colors':'Цвета','te.confirmDelete':'Удалить эту тему?',
+'theme.sunset':'Закат','theme.watermelon':'Арбуз','theme.coffee':'Кофе','theme.retro':'Ретро','themes.title':'Темы',
 'time.day':'день назад','time.hour':'час назад','time.min':'минуту назад','time.now':'только что','waking':'Сервер просыпается...',
 'list.online':'● Онлайн','list.offline':'○ Офлайн','list.groups':'# Группы','list.empty':'Пока нет чатов','list.notFound':'Ничего не найдено','list.people':'👤 Люди',
 'status.online':'● онлайн','status.offline':'○ офлайн','menu.online':'● в сети',
@@ -1147,44 +1148,41 @@ ru:{
 'prof.noAchievements':'Пока нет достижений','prof.subscribers':'подписчиков','prof.channelPrivate':'Приватный канал',
 'toast.saved':'Сохранено','toast.copied':'Скопировано','toast.copyFail':'Не удалось скопировать','toast.deleted':'Удалено','toast.forwarded':'Переслано ✓',
 'toast.cleared':'Очищено','toast.pinned':'Закреплено 📌','toast.unpinned':'Откреплено','toast.muted':'Уведомления выкл на 8 ч 🔕','toast.unmuted':'Уведомления вкл 🔔',
-'toast.unlinked':'Отвязано','toast.cacheCleared':'Кэш очищен','toast.langSaved':'Язык сохранён','toast.langCreated':'Язык создан — редактируй строки!',
-'toast.langDeleted':'Язык удалён','toast.langImported':'Язык импортирован','toast.uploading':'Загрузка...','toast.done':'Готово ✓','toast.maxFile':'Максимум 20 МБ',
+'toast.unlinked':'Отвязано','toast.cacheCleared':'Кэш очищен','toast.uploading':'Загрузка...','toast.done':'Готово ✓','toast.maxFile':'Максимум 20 МБ',
 'toast.empty':'Пустое сообщение','toast.notFound':'Чат не найден','toast.uploadFail':'Ошибка загрузки','toast.netFail':'Ошибка сети','toast.wallRemoved':'Обои убраны',
 'toast.renamed':'Переименовано','toast.loginChanged':'Логин изменён','toast.linkCopied':'Ссылка скопирована','toast.reset':'Сброшено','toast.edited':'Изменено ✓',
-'toast.langCodeBad':'Неверный код','toast.startBot':'Нажми START в боте','toast.creatingCode':'Создаю код привязки...','toast.bannerRemoved':'Баннер убран','toast.joined':'Вы подписались ✓',
+'toast.startBot':'Нажми START в боте','toast.creatingCode':'Создаю код привязки...','toast.bannerRemoved':'Баннер убран','toast.joined':'Вы подписались ✓',
 'toast.inviteOk':'Приглашение принято ✓','toast.exporting':'Готовлю файл...','toast.exported':'Файл сохранён ✓','toast.noAccess':'Нет доступа к чату',
 'toast.msgNotLoaded':'Сообщение не загружено — оно слишком старое','toast.passwordChanged':'Пароль изменён ✓','toast.loginChangedOk':'Логин изменён ✓',
 'toast.accountDeleted':'Аккаунт удалён','toast.retrySent':'Повторная отправка...','toast.searchClose':'Закрыть поиск',
 'toast.themeSaved':'Тема сохранена','toast.themeCreated':'Тема создана','toast.themeDeleted':'Тема удалена','toast.themeImported':'Тема импортирована','toast.themeApplied':'Тема применена',
 'confirm.deleteMsg':'Удалить сообщение?','confirm.deleteChat':'Удалить чат навсегда? Сообщения исчезнут у всех.','confirm.clearChat':'Очистить переписку? Это удалит сообщения у всех.',
 'confirm.leaveGroup':'Покинуть группу?','confirm.removeMember':'Удалить участника?','confirm.clearAvatar':'Убрать аватар?','confirm.resetAch':'Сбросить все достижения?',
-'confirm.resetLocal':'Удалить ВСЕ локальные данные: аккаунты, черновики, настройки, языки, темы? Серверные данные не пострадают.','confirm.unlink':'Отвязать аккаунт от бота?',
-'confirm.deleteLang':'Удалить этот язык из списка?','confirm.deleteMsgs':'Удалить {n} сообщений?','confirm.removeBanner':'Убрать баннер?',
+'confirm.resetLocal':'Удалить ВСЕ локальные данные: аккаунты, черновики, настройки, темы? Серверные данные не пострадают.','confirm.unlink':'Отвязать аккаунт от бота?',
+'confirm.deleteMsgs':'Удалить {n} сообщений?','confirm.removeBanner':'Убрать баннер?',
 'confirm.deleteAccount':'Удалить аккаунт НАВСЕГДА? Все чаты, сообщения и файлы будут удалены. Это действие необратимо.',
 'confirm.changePassword':'Сменить пароль?','err.load':'Ошибка загрузки','err.required':'Заполните поля','err.passMatch':'Пароли не совпадают','err.wrongPassword':'Неверный пароль'
 },
 en:{
-'app.name':'Krista.Net','login.version':'Version 4.72','auth.loginTab':'LOGIN','auth.regTab':'REGISTER','auth.submitLogin':'SIGN IN','auth.submitReg':'CREATE',
+'app.name':'Krista.Net','login.version':'Version 4.73','auth.loginTab':'LOGIN','auth.regTab':'REGISTER','auth.submitLogin':'SIGN IN','auth.submitReg':'CREATE',
 'auth.loginLabel':'Login','auth.nickLabel':'Nickname','auth.passLabel':'Password','auth.confirmPh':'Repeat password',
 'common.cancel':'Cancel','common.close':'Close','common.copy':'Copy','common.create':'Create','common.save':'Save','common.on':'ON','common.off':'OFF','common.loading':'Loading...',
 'chat.msgPlaceholder':'Message...','chat.search':'Search chat...','chat.noMessages':'No messages','chat.empty':'No messages yet','chat.typing':'typing...','chat.you':'You: ','chat.file':'[file]',
 'chat.searchIn':'Search in chat...','chat.loadMore':'Load more','chat.searchCount':'{n} matches','chat.searchNone':'Nothing found',
-'search.placeholder':'Search...','set.title':'Settings','set.theme':'Theme','set.behavior':'Behavior','set.sound':'Sounds','set.vib':'Vibration','set.language':'Language & translation',
-'set.font':'Font','set.wallpaper':'Chat wallpaper','set.wallUpload':'Upload','set.wallClear':'Remove','set.tg':'Telegram','set.data':'Data','set.other':'Actions','set.logout':'Log out','set.themeEditor':'Theme editor',
+'search.placeholder':'Search...','set.title':'Settings','set.theme':'Theme','set.behavior':'Behavior','set.sound':'Sounds','set.vib':'Vibration','set.language':'Language',
+'set.font':'Font','set.wallpaper':'Chat wallpaper','set.wallUpload':'Upload','set.wallClear':'Remove','set.tg':'Telegram','set.data':'Data','set.other':'Actions','set.logout':'Log out',
 'set.account':'Account','set.diag':'Diagnostics','nav.settings':'Settings','nav.tg':'Our Telegram bot','ach.title':'Achievements','ach.reset':'Reset','ach.popup':'Achievement',
+'ach.detailTitle':'Achievement','ach.owners':'Owners','ach.percent':'Percent',
 'prof.title':'Account','prof.avatar':'Avatar','prof.upload':'Upload','prof.emoji':'Emoji','prof.nick':'Nickname','prof.status':'Status','prof.frame':'Frame',
 'prof.color':'Nick color','prof.colorHint':'Everyone sees your nick color',
 'prof.frameNone':'None','prof.frameDevil':'Horns','prof.frameStar':'Star','prof.frameSparkle':'Sparkle','prof.frameVine':'Vine','prof.frameFlower':'Flowers',
 'create.title':'Create','create.group':'Group','create.channel':'Channel','group.name':'Name','group.login':'Login','group.members':'Members',
 'gset.title':'Group settings','gset.name':'Name','gset.login':'Login','gset.private':'Private','gset.invite':'Invite','gset.members':'Members','gset.addMember':'Add',
 'gset.clear':'Clear','gset.leave':'Leave','gset.delete':'Delete group','gset.clearAvatar':'Remove avatar','gset.avatarHint':'Tap the avatar','gset.export':'Export to TXT',
-'forward.title':'Forward','edit.title':'Edit','edit.text':'Text','edit.attach':'Attach file','lang.title':'Language & translation','lang.current':'Current language:',
-'lang.create':'Create','lang.import':'Import','lang.export':'Export','lang.delete':'Delete','lang.filter':'Search key...','diag.title':'Diagnostics',
+'forward.title':'Forward','edit.title':'Edit','edit.text':'Text','edit.attach':'Attach file','diag.title':'Diagnostics',
 'diag.reload':'Reload app','diag.cache':'Clear site cache','diag.reset':'Reset local data','crop.done':'Done','dev.title':'DEVELOPERS','dev.thanks':'Thanks for the smiles','dev.license':'License',
 'emoji.kolobok':'Koloboks','emoji.emoji':'Emoji',
-'theme.sunset':'Sunset','theme.classic':'Classic','theme.oldschool':'Oldschool','theme.watermelon':'Watermelon','theme.coffee':'Coffee','theme.retro':'Retro',
-'te.title':'Theme editor','te.create':'Create','te.import':'Import','te.export':'Export','te.delete':'Delete','te.name':'Theme name','te.retro':'Windows 2000 style',
-'te.wallpaper':'Theme wallpaper','te.wallUpload':'Upload wallpaper','te.wallClear':'Remove wallpaper','te.colors':'Colors','te.confirmDelete':'Delete this theme?',
+'theme.sunset':'Sunset','theme.watermelon':'Watermelon','theme.coffee':'Coffee','theme.retro':'Retro',
 'list.online':'● Online','list.offline':'○ Offline','list.groups':'# Groups','list.empty':'No chats yet','list.notFound':'Nothing found','list.people':'👤 People',
 'status.online':'● online','status.offline':'○ offline','menu.online':'● online','msg.select':'Select','msg.reply':'Reply','msg.forward':'Forward','msg.edit':'Edit','msg.delete':'Delete','msg.link':'Message link','msg.retry':'Retry',
 'chat.act.open':'Open','chat.act.pin':'Pin','chat.act.unpin':'Unpin','chat.act.mute':'Mute (8 h)','chat.act.unmute':'Unmute','chat.act.clear':'Clear history','chat.act.delete':'Delete chat',
@@ -1205,12 +1203,8 @@ en:{
 'offline':'No connection','waking':'Server is waking up...'
 }
 };
-let customLocales={};
-try{customLocales=JSON.parse(localStorage.getItem('krista_locales')||'{}')||{};}catch{}
 let currentLocale=localStorage.getItem('krista_locale')||'ru';
-function getLocale(code){return(code==='ru'||code==='en')?{code,map:BASE_LOCALES[code],base:'ru',builtin:true}:(customLocales[code]?{code,...customLocales[code],builtin:false}:null);}
-function saveLocales(){try{localStorage.setItem('krista_locales',JSON.stringify(customLocales));}catch{}}
-function buildDict(code){const loc=getLocale(code);return loc?{...BASE_LOCALES.ru,...(loc.map||{})}:{...BASE_LOCALES.ru};}
+function buildDict(code){return BASE_LOCALES[code]||BASE_LOCALES.ru;}
 let ACTIVE_DICT={};
 function t(key){return ACTIVE_DICT[key]!==undefined?ACTIVE_DICT[key]:(BASE_LOCALES.ru[key]!==undefined?BASE_LOCALES.ru[key]:key);}
 function applyI18n(){
@@ -1218,234 +1212,10 @@ function applyI18n(){
   $$('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
   $$('[data-i18n-ph]').forEach(el=>{el.setAttribute('placeholder',t(el.getAttribute('data-i18n-ph')));});
   const sb=$('authSubmitBtn');if(sb)sb.textContent=authMode==='login'?t('auth.submitLogin'):t('auth.submitReg');
-  refreshSoundVibUI();refreshTgState();renderLangCurrent();updateMenuProfile();renderThemeGrid();
+  refreshSoundVibUI();refreshTgState();updateMenuProfile();renderThemeGrid();
   if(Array.isArray(chats)&&chats.length)renderContacts();
   if(currentChatId&&currentUser){updateChatStatus(currentChatMeta);renderMessages();}
 }
-function trimDeep(o){
-  if(typeof o==='string')return o.trim();
-  if(Array.isArray(o))return o.map(trimDeep);
-  if(o&&typeof o==='object'){const r={};for(const k in o)r[String(k).trim()]=trimDeep(o[k]);return r;}
-  return o;
-}
-
-// ── СИСТЕМА ТЕМ ──
-let customThemes={};
-try{customThemes=JSON.parse(localStorage.getItem('krista_custom_themes')||'{}');}catch{}
-let currentThemeName=localStorage.getItem('krista_theme')||'coffee';
-let editingThemeName=null;
-let editingThemeVars={};
-let editingThemeRetro=false;
-let editingThemeWallpaper=null;
-
-function saveCustomThemes(){try{localStorage.setItem('krista_custom_themes',JSON.stringify(customThemes));}catch{}}
-
-function getThemeVars(name){
-  if(BUILTIN_THEMES[name])return BUILTIN_THEMES[name].vars;
-  if(customThemes[name])return customThemes[name].vars||{};
-  return BUILTIN_THEMES.coffee.vars;
-}
-function isThemeRetro(name){
-  if(BUILTIN_THEMES[name])return!!BUILTIN_THEMES[name].retro;
-  if(customThemes[name])return!!customThemes[name].retro;
-  return false;
-}
-function applyTheme(name){
-  if(!BUILTIN_THEMES[name]&&!customThemes[name])name='coffee';
-  currentThemeName=name;
-  const vars=getThemeVars(name);
-  const root=document.documentElement;
-  THEME_VAR_KEYS.forEach(k=>{if(vars[k]!==undefined)root.style.setProperty(k,vars[k]);});
-  // retro-класс
-  if(isThemeRetro(name))root.classList.add('win2k');
-  else root.classList.remove('win2k');
-  // тема для body classic
-  if(name==='classic')document.body.style.background='linear-gradient(135deg,#0a4a7f,#1a6db8 55%,#1565a0)';
-  else document.body.style.background='';
-  localStorage.setItem('krista_theme',name);
-  renderThemeGrid();
-  applyUI();
-}
-function renderThemeGrid(){
-  const grid=$('themeGrid');if(!grid)return;
-  const allNames=[...Object.keys(BUILTIN_THEMES),...Object.keys(customThemes)];
-  grid.innerHTML=allNames.map(n=>{
-    const t=BUILTIN_THEMES[n]||customThemes[n];
-    const label=t.name||n;
-    const retro=t.retro?' (Win2k)':'';
-    return`<div class="theme-btn${currentThemeName===n?' active':''}" data-theme="${esc(n)}">${esc(label)}${esc(retro)}</div>`;
-  }).join('');
-  grid.querySelectorAll('.theme-btn[data-theme]').forEach(btn=>btn.addEventListener('click',()=>applyTheme(btn.dataset.theme)));
-}
-
-// ── РЕДАКТОР ТЕМ ──
-function openThemeEditor(){
-  closeModal('settingsModal');
-  editingThemeName=currentThemeName;
-  editingThemeVars={...getThemeVars(currentThemeName)};
-  editingThemeRetro=isThemeRetro(currentThemeName);
-  editingThemeWallpaper=null;
-  renderThemeList();
-  renderThemeEditorFields();
-  openModal('themeEditorModal');
-}
-function renderThemeList(){
-  const list=$('themeList');if(!list)return;
-  const allNames=[...Object.keys(BUILTIN_THEMES),...Object.keys(customThemes)];
-  list.innerHTML=allNames.map(n=>{
-    const t=BUILTIN_THEMES[n]||customThemes[n];
-    const active=editingThemeName===n;
-    const delBtn=customThemes[n]?`<button class="ti-del" onclick="quickDeleteTheme('${esc(n)}')">✕</button>`:'';
-    return`<div class="theme-item${active?' active':''}" onclick="selectThemeForEdit('${esc(n)}')"><div class="ti-swatch" style="background:${esc(t.vars['--accent']||'#888')}"></div><div class="ti-name">${esc(t.name||n)}${t.retro?' (Win2k)':''}</div>${delBtn}</div>`;
-  }).join('');
-}
-window.selectThemeForEdit=function(name){
-  editingThemeName=name;
-  editingThemeVars={...getThemeVars(name)};
-  editingThemeRetro=isThemeRetro(name);
-  editingThemeWallpaper=null;
-  renderThemeList();
-  renderThemeEditorFields();
-};
-window.quickDeleteTheme=function(name){
-  if(BUILTIN_THEMES[name]){toast('Встроенную нельзя удалить');return;}
-  if(!confirm(t('te.confirmDelete')))return;
-  delete customThemes[name];
-  saveCustomThemes();
-  if(editingThemeName===name){editingThemeName='coffee';editingThemeVars={...getThemeVars('coffee')};editingThemeRetro=false;}
-  if(currentThemeName===name)applyTheme('coffee');
-  renderThemeList();renderThemeEditorFields();renderThemeGrid();
-  toast(t('toast.themeDeleted'));
-};
-function renderThemeEditorFields(){
-  const t=BUILTIN_THEMES[editingThemeName]||customThemes[editingThemeName]||{};
-  $('themeNameInput').value=t.name||editingThemeName||'';
-  $('themeRetroCheck').checked=editingThemeRetro;
-  $('themeDeleteBtn').style.display=BUILTIN_THEMES[editingThemeName]?'none':'flex';
-  applyBannerTo($('themeWallPreview'),editingThemeWallpaper);
-  $('themeWallClearBtn').style.display=editingThemeWallpaper?'flex':'none';
-  // предпросмотр
-  const pb=$('themePreviewBox');
-  if(pb){
-    pb.style.background=`linear-gradient(135deg,${editingThemeVars['--accent']||'#888'},${editingThemeVars['--accent-2']||'#666'})`;
-    pb.style.color=editingThemeVars['--on-accent']||'#fff';
-    pb.textContent=t.name||editingThemeName||'—';
-  }
-  // сетка цветов
-  const grid=$('themeVarsGrid');if(!grid)return;
-  grid.innerHTML=THEME_VAR_KEYS.map(k=>`<div class="tv-row"><input type="color" data-tv="${esc(k)}" value="${esc(rgbToHex(editingThemeVars[k]||'#888888'))}"><span class="tv-lbl">${esc(THEME_VAR_LABELS[k]||k)}</span><input type="text" class="tv-hex" data-tvhex="${esc(k)}" value="${esc(editingThemeVars[k]||'')}" maxlength="50"></div>`).join('');
-  grid.querySelectorAll('input[data-tv]').forEach(inp=>inp.addEventListener('input',e=>{
-    const k=e.target.dataset.tv;
-    const hex=e.target.value;
-    editingThemeVars[k]=hex;
-    const hexInp=grid.querySelector(`input[data-tvhex="${CSS.escape(k)}"]`);
-    if(hexInp)hexInp.value=hex;
-    updateThemePreview();
-  }));
-  grid.querySelectorAll('input[data-tvhex]').forEach(inp=>inp.addEventListener('change',e=>{
-    const k=e.target.dataset.tvhex;
-    let v=e.target.value.trim();
-    if(v&&!v.startsWith('#'))v='#'+v;
-    editingThemeVars[k]=v;
-    const colorInp=grid.querySelector(`input[data-tv="${CSS.escape(k)}"]`);
-    if(colorInp&&/^#[0-9a-fA-F]{6}$/.test(v))colorInp.value=v;
-    updateThemePreview();
-  }));
-  $('themeRetroCheck').onchange=e=>{editingThemeRetro=e.target.checked;updateThemePreview();};
-  $('themeNameInput').oninput=updateThemePreview;
-  updateThemePreview();
-}
-function updateThemePreview(){
-  const pb=$('themePreviewBox');if(!pb)return;
-  pb.style.background=`linear-gradient(135deg,${editingThemeVars['--accent']||'#888'},${editingThemeVars['--accent-2']||'#666'})`;
-  pb.style.color=editingThemeVars['--on-accent']||'#fff';
-  pb.textContent=$('themeNameInput').value||editingThemeName||'—';
-}
-function rgbToHex(v){
-  if(!v)return'#888888';
-  if(v.startsWith('#'))return v.length===7?v:v.slice(0,7);
-  const m=v.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-  if(m)return'#'+[m[1],m[2],m[3]].map(x=>parseInt(x).toString(16).padStart(2,'0')).join('');
-  return'#888888';
-}
-function createTheme(){
-  const name=prompt('Название темы:');
-  if(!name||!name.trim())return;
-  const code='custom_'+Math.random().toString(36).slice(2,10);
-  customThemes[code]={name:name.trim().slice(0,30),retro:false,vars:{...BUILTIN_THEMES.coffee.vars}};
-  saveCustomThemes();
-  editingThemeName=code;
-  editingThemeVars={...customThemes[code].vars};
-  editingThemeRetro=false;
-  editingThemeWallpaper=null;
-  renderThemeList();renderThemeEditorFields();renderThemeGrid();
-  toast(t('toast.themeCreated'));
-}
-function saveTheme(){
-  if(!editingThemeName)return;
-  const name=$('themeNameInput').value.trim()||editingThemeName;
-  if(BUILTIN_THEMES[editingThemeName]){
-    // сохраняем как кастомную копию
-    const code='custom_'+Math.random().toString(36).slice(2,10);
-    customThemes[code]={name,retro:editingThemeRetro,vars:{...editingThemeVars},wallpaperFileId:editingThemeWallpaper};
-    saveCustomThemes();
-    editingThemeName=code;
-    applyTheme(code);
-  }else{
-    customThemes[editingThemeName]={name,retro:editingThemeRetro,vars:{...editingThemeVars},wallpaperFileId:editingThemeWallpaper};
-    saveCustomThemes();
-    applyTheme(editingThemeName);
-  }
-  renderThemeList();renderThemeGrid();
-  toast(t('toast.themeSaved'));
-}
-function exportTheme(){
-  const t=BUILTIN_THEMES[editingThemeName]||customThemes[editingThemeName];
-  if(!t)return;
-  const payload={_crista_theme:true,version:1,name:t.name||editingThemeName,retro:editingThemeRetro,vars:{...editingThemeVars}};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='krista-theme-'+(t.name||editingThemeName).replace(/[^\wа-яА-ЯёЁ-]+/g,'_').slice(0,40)+'.json';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);
-  toast(t('te.export')+' ✓');
-}
-function deleteTheme(){
-  if(BUILTIN_THEMES[editingThemeName]){toast('Встроенную нельзя удалить');return;}
-  if(!confirm(t('te.confirmDelete')))return;
-  delete customThemes[editingThemeName];
-  saveCustomThemes();
-  editingThemeName='coffee';
-  editingThemeVars={...getThemeVars('coffee')};
-  editingThemeRetro=false;
-  if(currentThemeName===Object.keys(customThemes).includes(editingThemeName)?false:true){/* оставим как есть */}
-  applyTheme('coffee');
-  renderThemeList();renderThemeEditorFields();renderThemeGrid();
-  toast(t('toast.themeDeleted'));
-}
-$('themeImportInput').addEventListener('change',e=>{
-  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
-    try{
-      const raw=trimDeep(JSON.parse(ev.target.result));
-      if(!raw||!raw._crista_theme||!raw.vars)throw new Error('bad theme');
-      const code='custom_'+Math.random().toString(36).slice(2,10);
-      customThemes[code]={name:String(raw.name||code).trim().slice(0,30),retro:!!raw.retro,vars:{...raw.vars}};
-      saveCustomThemes();
-      editingThemeName=code;
-      editingThemeVars={...customThemes[code].vars};
-      editingThemeRetro=customThemes[code].retro;
-      editingThemeWallpaper=null;
-      applyTheme(code);
-      renderThemeList();renderThemeEditorFields();renderThemeGrid();
-      toast(t('toast.themeImported'));
-    }catch{toast(t('err.load'));}
-  };
-  reader.readAsText(f);
-});
 
 // ── Состояние ──
 let token=localStorage.getItem('krista_token')||null;window.token=token;
@@ -1462,7 +1232,7 @@ let searchQuery='',searchDebounce=null,peopleResults=[];
 let ui={};
 try{ui=JSON.parse(localStorage.getItem('krista_ui')||'{}');}catch{}
 ui.chatWallpaper=ui.chatWallpaper||null;
-ui.font=ui.font||'classic';
+ui.font=ui.font||'tech';
 let profile={emoji:'',name:'',login:'',status:''};
 let authMode='login';
 let fileBlobCache=new Map();
@@ -1472,8 +1242,8 @@ let editingMsgId=null,editingMsgFileId=null,editingMsgRemoveFile=false;
 let gsChatId=null,emojiPack='kolobok';
 let multiMode=false,multiSelected=new Set();
 let replyToMsg=null,typingTimer=null,lastTypingSent=0;
-let soundOn=localStorage.getItem('krista_sound')!=='0';
-let vibOn=localStorage.getItem('krista_vib')!=='0';
+let soundOn=true;
+let vibOn=true;
 let audioCtx=null;
 let pendingFrame=null;
 let profileChannelCard=null;
@@ -1506,25 +1276,66 @@ function playBlip(){
   }catch{}
 }
 function vibrate(ms){if(vibOn&&navigator.vibrate)try{navigator.vibrate(ms);}catch{}}
-function refreshSoundVibUI(){
-  const s=$('toggleSound'),v=$('toggleVib');
-  if(s){s.classList.toggle('on',soundOn);s.textContent=soundOn?t('common.on'):t('common.off');}
-  if(v){v.classList.toggle('on',vibOn);v.textContent=vibOn?t('common.on'):t('common.off');}
-}
-function toggleSound(){soundOn=!soundOn;localStorage.setItem('krista_sound',soundOn?'1':'0');refreshSoundVibUI();if(soundOn)playBlip();}
-function toggleVibration(){vibOn=!vibOn;localStorage.setItem('krista_vib',vibOn?'1':'0');refreshSoundVibUI();if(vibOn)vibrate(100);}
+function refreshSoundVibUI(){}
+function toggleSound(){soundOn=!soundOn;}
+function toggleVibration(){vibOn=!vibOn;}
 
-// ── Шрифты (глобально через --font-all) ──
+// ── Темы ──
+const BUILTIN_THEMES={
+  sunset:{name:'Закат',retro:false,vars:{'--accent':'#ffb8a0','--accent-2':'#ff8a65','--accent-rgb':'255,184,160','--on-accent':'#3d1a0e','--accent-glow':'rgba(255,184,160,.55)','--text':'#fff0e8','--text-2':'rgba(255,240,232,.85)','--text-3':'rgba(255,240,232,.6)','--text-4':'rgba(255,240,232,.4)','--glass-base':'rgba(255,200,170,.1)','--glass-line':'rgba(255,200,170,.3)','--bg-1':'#4a2535','--bg-2':'#6b3a4a','--bg-3':'#2a1520','--success':'#7fc97f','--danger':'#d97a6c'}},
+  watermelon:{name:'Арбуз',retro:false,vars:{'--accent':'#ff3d6e','--accent-2':'#2b9348','--accent-rgb':'255,61,110','--on-accent':'#fff','--accent-glow':'rgba(255,61,110,.5)','--text':'#fff5f8','--text-2':'rgba(255,245,248,.85)','--text-3':'rgba(255,245,248,.6)','--text-4':'rgba(255,245,248,.4)','--glass-base':'rgba(255,255,255,.12)','--glass-line':'rgba(255,255,255,.4)','--bg-1':'#5c0a28','--bg-2':'#2b9348','--bg-3':'#0e3a1a'}},
+  coffee:{name:'Кофе',retro:false,vars:{'--accent':'#d4956a','--accent-2':'#b8784a','--accent-rgb':'212,149,106','--on-accent':'#2a1810','--accent-glow':'rgba(212,149,106,.45)','--text':'#f5e6d0','--text-2':'rgba(245,230,208,.85)','--text-3':'rgba(245,230,208,.6)','--text-4':'rgba(245,230,208,.4)','--glass-base':'rgba(212,149,106,.1)','--glass-line':'rgba(212,149,106,.3)','--bg-1':'#3a2820','--bg-2':'#5a3a28','--bg-3':'#201510','--success':'#7fc97f','--danger':'#d97a6c'}},
+  retro:{name:'Ретро',retro:true,vars:{'--accent':'#0a5bd8','--accent-2':'#3a6ea5','--accent-rgb':'10,91,216','--on-accent':'#fff','--accent-glow':'rgba(58,110,165,.5)','--text':'#000','--text-2':'#1a1a1a','--text-3':'#4a4a4a','--text-4':'#7a7a7a','--glass-base':'#d4d0c8','--glass-line':'#808080','--bg-1':'#d4d0c8','--bg-2':'#c0bcb4','--bg-3':'#3a6ea5','--success':'#008000','--danger':'#c00000'}}
+};
+
+const THEME_VAR_KEYS=['--accent','--accent-2','--accent-rgb','--on-accent','--accent-glow','--text','--text-2','--text-3','--text-4','--glass-base','--glass-line','--bg-1','--bg-2','--bg-3','--success','--danger'];
+
+let currentThemeName=localStorage.getItem('krista_theme')||'sunset';
+
+function getThemeVars(name){
+  if(BUILTIN_THEMES[name])return BUILTIN_THEMES[name].vars;
+  return BUILTIN_THEMES.sunset.vars;
+}
+function isThemeRetro(name){
+  if(BUILTIN_THEMES[name])return!!BUILTIN_THEMES[name].retro;
+  return false;
+}
+function applyTheme(name){
+  if(!BUILTIN_THEMES[name])name='sunset';
+  currentThemeName=name;
+  const vars=getThemeVars(name);
+  const root=document.documentElement;
+  THEME_VAR_KEYS.forEach(k=>{if(vars[k]!==undefined)root.style.setProperty(k,vars[k]);});
+  if(isThemeRetro(name))root.classList.add('win2k');
+  else root.classList.remove('win2k');
+  if(name==='classic')document.body.style.background='linear-gradient(135deg,#0a4a7f,#1a6db8 55%,#1565a0)';
+  else document.body.style.background='';
+  localStorage.setItem('krista_theme',name);
+  renderThemeGrid();
+  applyUI();
+}
+function renderThemeGrid(){
+  const grid=$('themeGrid');if(!grid)return;
+  const allNames=Object.keys(BUILTIN_THEMES);
+  grid.innerHTML=allNames.map(n=>{
+    const t=BUILTIN_THEMES[n];
+    const label=t.name||n;
+    const retro=t.retro?' (Win2k)':'';
+    return`<div class="theme-btn${currentThemeName===n?' active':''}" data-theme="${esc(n)}">${esc(label)}${esc(retro)}</div>`;
+  }).join('');
+  grid.querySelectorAll('.theme-btn[data-theme]').forEach(btn=>btn.addEventListener('click',()=>applyTheme(btn.dataset.theme)));
+}
+
+// ── Шрифты ──
 const FONTS={
-  classic:{family:'Comfortaa',label:'Классика'},tech:{family:'Unbounded',label:'Техно'},
-  book:{family:'Playfair Display',label:'Книжный'},philosopher:{family:'Philosopher',label:'Антиква'},
-  oswald:{family:'Oswald',label:'Конденсат'},neucha:{family:'Neucha',label:'Небрежный'},
-  inter:{family:'Inter',label:'Inter'},mono:{family:'JetBrains Mono',label:'Mono'},
-  vt:{family:'VT323',label:'VT323'},manrope:{family:'Manrope',label:'Manrope'}
+  tech:{family:'Unbounded',label:'Техно'},
+  book:{family:'Playfair Display',label:'Книжный'},
+  classic:{family:'Comfortaa',label:'Классика'},
+  philosopher:{family:'Philosopher',label:'Антиква'}
 };
 function applyUI(){
   const root=document.documentElement;
-  const f=FONTS[ui.font]||FONTS.classic;
+  const f=FONTS[ui.font]||FONTS.tech;
   root.style.setProperty('--font-all',`'${f.family}',sans-serif`);
   const cm=$('chatMessages');
   if(cm)cm.style.backgroundImage=(ui.chatWallpaper&&ui.chatWallpaper.fileId)?`linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)), url("${getAvatarUrl(ui.chatWallpaper.fileId)}")`:'';
@@ -2247,8 +2058,8 @@ $('chatMessages').addEventListener('scroll',e=>{
   }
 });
 
-// ВСТАВЛЯЙ SCRIPT ЧАСТЬ 2b СЮДА!!!
-// ═══════════ КРИСТА.NET · КЛИЕНТ v4.72 · ЧАСТЬ 2b ═══════════
+// ВСТАВЛЯЙ SCRIPT ЧАСТЬ 2 СЮДА!!!
+// ═══════════ КРИСТА.NET · КЛИЕНТ v4.73 · ЧАСТЬ 2 ═══════════
 
 // ── Меню / аккаунты ──
 function openMenu(){$('menuPanel').classList.add('open');renderAccountsMenu();updateStats();}
@@ -2285,7 +2096,7 @@ function deleteAccountFromList(i){accounts.splice(i,1);localStorage.setItem('kri
 function addAccount(){closeMenu();logout();}
 
 // ── Настройки / Telegram / данные ──
-function openSettings(){closeMenu();refreshSoundVibUI();refreshTgState();renderFontList();renderThemeGrid();openModal('settingsModal');}
+function openSettings(){closeMenu();refreshTgState();renderFontList();renderThemeGrid();openModal('settingsModal');}
 function openTelegram(){closeMenu();window.open('https://t.me/'+TG_BOT_USERNAME,'_blank');}
 async function linkTelegram(){
   try{
@@ -2399,7 +2210,7 @@ async function deleteAccount(){
   }catch(e){toast(e.message);}
 }
 
-// ── Свой профиль ──
+// ── Свой профиль (НОВЫЙ LAYOUT: ава слева + текст справа) ──
 function openProfileModal(){
   closeMenu();if(!currentUser)return;
   pendingFrame=currentUser.avatarFrame||'none';
@@ -2496,7 +2307,7 @@ function updateMenuProfile(){
   }
 }
 
-// ── Публичный профиль ──
+// ── Публичный профиль (НОВЫЙ LAYOUT) ──
 async function openInfoUser(login){
   if(!login||!currentUser||login===currentUser.login)return;
   try{
@@ -2505,7 +2316,7 @@ async function openInfoUser(login){
     const bannerStyle=u.bannerFileId?` style="background-image:url('${getAvatarUrl(u.bannerFileId)}')"`:'';
     const unlocked=u.achievements||[];
     const achHtml=unlocked.length
-      ?`<div class="info-ach-grid">`+unlocked.map(a=>{const m=ACHIEVEMENTS_META[a.id]||{icon:'❓',name:a.id};return`<div class="info-ach"><span class="ia-ico">${m.icon}</span>${esc(m.name)}</div>`;}).join('')+`</div>`
+      ?`<div class="info-ach-grid">`+unlocked.map(a=>{const m=ACHIEVEMENTS_META[a.id]||{icon:'❓',name:a.id,desc:''};return`<div class="info-ach" onclick="openAchDetail('${esc(a.id)}')"><span class="ia-ico">${m.icon}</span><div class="ia-name">${esc(m.name)}</div></div>`;}).join('')+`</div>`
       :`<div class="ph-empty">${t('prof.noAchievements')}</div>`;
     const nick=(u.nicknameEmoji?esc(u.nicknameEmoji)+' ':'')+esc(u.nickname);
     const statusHtml=u.status?`<div class="ph-status status-chip">${esc(u.status)}</div>`:'';
@@ -2513,11 +2324,15 @@ async function openInfoUser(login){
       <div class="profile-hero">
         <div class="ph-banner banner-fill${bannerCls}"${bannerStyle}><div class="ph-fade"></div></div>
         <div class="ph-body">
-          <div class="ph-avatar">${avatarInner(u)}</div>
-          <div class="ph-name"${u.nicknameColor?` style="color:${esc(u.nicknameColor)}"`:''}>${nick}</div>
-          <div class="ph-login">@${esc(u.login)}</div>
-          ${statusHtml}
-          <div class="ph-online${u.online?'':' off'}">${u.online?t('status.online'):t('status.offline')}</div>
+          <div class="ph-row">
+            <div class="ph-avatar">${avatarInner(u)}</div>
+            <div class="ph-info">
+              <div class="ph-name"${u.nicknameColor?` style="color:${esc(u.nicknameColor)}"`:''}>${nick}</div>
+              <div class="ph-login">@${esc(u.login)}</div>
+              ${statusHtml}
+              <div class="ph-online${u.online?'':' off'}">${u.online?t('status.online'):t('status.offline')}</div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="ph-content">
@@ -2560,6 +2375,42 @@ async function writeToUser(login){
     closeModal('infoUserModal');await loadChats();
     if(d.chatId)setTimeout(()=>openChat(d.chatId),150);
   }catch(e){toast(e.message);}
+}
+
+// ── Достижения (с модалкой деталей) ──
+async function openAchievements(){
+  closeMenu();openModal('achievementsModal');
+  $('achGrid').innerHTML=t('common.loading');
+  try{
+    const r=await api('/api/achievements');
+    $('achGrid').innerHTML=r.all.map(a=>{
+      const m=ACHIEVEMENTS_META[a.id]||{icon:'❓',name:a.name,desc:''};
+      return`<div class="info-ach${a.unlocked?'':' locked'}" onclick="openAchDetail('${esc(a.id)}')"><span class="ia-ico">${m.icon}</span><div class="ia-name">${esc(m.name)}</div></div>`;
+    }).join('');
+    // Сохраняем данные для модалки
+    window._achData=r.all;
+  }catch{$('achGrid').innerHTML=t('err.load');}
+}
+function openAchDetail(id){
+  const list=window._achData||[];
+  const a=list.find(x=>x.id===id);
+  if(!a)return;
+  const m=ACHIEVEMENTS_META[id]||{icon:'❓',name:a.name,desc:''};
+  $('achDetailIcon').textContent=m.icon;
+  $('achDetailName').textContent=m.name;
+  $('achDetailDesc').textContent=m.desc||'—';
+  // Статистика: пока локально считаем по своим данным. Для реального % нужен серверный эндпоинт.
+  const totalUsers=1; // заглушка — реальные цифры придут с сервера
+  const owners=a.unlocked?1:0;
+  const pct=totalUsers>0?Math.round(owners/totalUsers*100):0;
+  $('achDetailOwners').textContent=owners;
+  $('achDetailPercent').textContent=pct+'%';
+  openModal('achDetailModal');
+}
+window.openAchDetail=openAchDetail;
+async function resetAchievements(){
+  if(!confirm(t('confirm.resetAch')))return;
+  try{await api('/api/me/achievements/reset',{method:'POST'});openAchievements();toast(t('toast.reset'));}catch(e){toast(e.message);}
 }
 
 // ── Группы ──
@@ -2656,117 +2507,6 @@ async function exportChatTxt(chatId){
     toast(t('toast.exported'));
   }catch(e){toast(e.message);}
 }
-
-// ── Достижения ──
-async function openAchievements(){
-  closeMenu();openModal('achievementsModal');
-  $('achGrid').innerHTML=t('common.loading');
-  try{
-    const r=await api('/api/achievements');
-    $('achGrid').innerHTML=r.all.map(a=>{
-      const m=ACHIEVEMENTS_META[a.id]||{icon:a.icon||'❓',name:a.name};
-      return`<div style="background:var(--glass-base);border:1px solid var(--glass-line);border-radius:12px;padding:10px;text-align:center;opacity:${a.unlocked?1:.4}"><div style="font-size:24px">${m.icon}</div><div style="font-size:11px;font-weight:700">${esc(m.name)}</div><div style="font-size:9px;color:var(--text-3);margin-top:2px">${esc(a.desc||'')}</div></div>`;
-    }).join('');
-  }catch{$('achGrid').innerHTML=t('err.load');}
-}
-async function resetAchievements(){
-  if(!confirm(t('confirm.resetAch')))return;
-  try{await api('/api/me/achievements/reset',{method:'POST'});openAchievements();toast(t('toast.reset'));}catch(e){toast(e.message);}
-}
-
-// ── Языки ──
-function langName(code){return code==='ru'?'Русский':code==='en'?'English':((customLocales[code]&&customLocales[code].name)||code);}
-function renderLangCurrent(){const el=$('langCurrentName');if(el)el.textContent=langName(currentLocale);}
-function openLangEditor(){closeModal('settingsModal');openModal('langModal');renderLangSelect();renderLangRows();}
-function renderLangSelect(){
-  const sel=$('langSelect');if(!sel)return;
-  let html='<option value="ru">Русский</option><option value="en">English</option>';
-  for(const code in customLocales)html+=`<option value="${esc(code)}">${esc(langName(code))}</option>`;
-  sel.innerHTML=html;
-  sel.value=currentLocale;
-  if(sel.value!==currentLocale)sel.value='ru';
-  renderLangCurrent();
-  const del=$('langDeleteBtn');
-  if(del)del.style.display=(currentLocale==='ru'||currentLocale==='en')?'none':'flex';
-}
-function switchLocale(c){
-  currentLocale=c;localStorage.setItem('krista_locale',c);
-  applyI18n();renderLangSelect();renderLangRows();
-}
-function renderLangRows(){
-  const el=$('langRows');if(!el)return;
-  if(currentLocale==='ru'||currentLocale==='en'){el.innerHTML=`<div style="font-size:11px;color:var(--text-3);padding:6px">${t('lang.builtinHint')}</div>`;return;}
-  const dict=buildDict(currentLocale);
-  const q=($('langFilter')?$('langFilter').value:'').toLowerCase().trim();
-  const keys=Object.keys(dict).filter(k=>!q||k.toLowerCase().includes(q)||String(dict[k]).toLowerCase().includes(q));
-  el.innerHTML=keys.map(k=>`<div class="lang-row"><span class="lk">${esc(k)}</span><input type="text" data-lkey="${esc(k)}" value="${esc(dict[k])}"></div>`).join('');
-}
-function saveLangEdits(){
-  if(currentLocale!=='ru'&&currentLocale!=='en'&&customLocales[currentLocale]){
-    const map={};
-    $$('#langRows input[data-lkey]').forEach(inp=>{map[inp.dataset.lkey]=inp.value;});
-    customLocales[currentLocale].map={...(customLocales[currentLocale].map||{}),...map};
-    saveLocales();applyI18n();toast(t('toast.langSaved'));
-  }
-  closeModal('langModal');
-}
-function createNewLanguage(){
-  const name=prompt(t('lang.create')+':');
-  if(!name||!name.trim())return;
-  const code='custom_'+Math.random().toString(36).slice(2,10);
-  customLocales[code]={name:name.trim().slice(0,30),base:'ru',type:'normal',map:{...BASE_LOCALES.ru}};
-  saveLocales();
-  currentLocale=code;localStorage.setItem('krista_locale',code);
-  applyI18n();renderLangSelect();renderLangRows();
-  api('/api/me/achievement/lang_master',{method:'POST'}).catch(()=>{});
-  toast(t('toast.langCreated'));
-}
-function exportLanguage(){
-  const code=currentLocale;
-  const payload={_crista:true,version:1,code,name:langName(code),type:'normal',base:'ru',map:buildDict(code)};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='krista-lang-'+langName(code).replace(/[^\wа-яА-ЯёЁ-]+/g,'_').slice(0,40)+'.json';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);
-  toast(t('lang.export')+' ✓');
-}
-function deleteLanguage(){
-  if(currentLocale==='ru'||currentLocale==='en')return;
-  if(!confirm(t('confirm.deleteLang')))return;
-  delete customLocales[currentLocale];
-  saveLocales();
-  currentLocale='ru';localStorage.setItem('krista_locale','ru');
-  applyI18n();renderLangSelect();renderLangRows();
-  toast(t('toast.langDeleted'));
-}
-$('langImportInput').addEventListener('change',e=>{
-  const f=e.target.files&&e.target.files[0];
-  e.target.value='';
-  if(!f)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
-    try{
-      const raw=trimDeep(JSON.parse(ev.target.result));
-      if(!raw||typeof raw.map!=='object'||!raw.map)throw new Error('bad map');
-      const map={};
-      for(const k in raw.map)if(typeof raw.map[k]==='string')map[k]=raw.map[k];
-      if(!Object.keys(map).length)throw new Error('empty map');
-      let code=String(raw.code||'').trim();
-      if(!code||code==='ru'||code==='en')code='custom_'+Math.random().toString(36).slice(2,10);
-      if(customLocales[code]&&!confirm(t('lang.overwrite')))code=code+'_'+Math.random().toString(36).slice(2,5);
-      customLocales[code]={name:String(raw.name||code).trim().slice(0,30),base:(raw.base==='en'?'en':'ru'),type:'normal',map};
-      saveLocales();
-      currentLocale=code;localStorage.setItem('krista_locale',code);
-      applyI18n();renderLangSelect();renderLangRows();
-      toast(t('toast.langImported')+' · '+Object.keys(map).length);
-    }catch{toast(t('err.load'));}
-  };
-  reader.readAsText(f);
-});
-$('langFilter').addEventListener('input',()=>renderLangRows());
 
 // ── Шрифты ──
 function renderFontList(){
@@ -2882,9 +2622,7 @@ $('avatarFileInput').addEventListener('change',e=>{const f=e.target.files&&e.tar
 $('bannerFileInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)openCropper(f,'banner');});
 $('wallFileInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)openCropper(f,'wallpaper');});
 $('gsAvatarInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)openCropper(f,'group_avatar');});
-$('themeWallInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)openCropper(f,'theme_wall');});
 function clearWallpaper(){ui.chatWallpaper=null;applyUI();toast(t('toast.wallRemoved'));}
-function clearThemeWall(){editingThemeWallpaper=null;applyBannerTo($('themeWallPreview'),null);$('themeWallClearBtn').style.display='none';}
 
 // ── Редактирование сообщения ──
 function openEditMsg(m){
@@ -3102,8 +2840,8 @@ window.addEventListener('online',()=>{connectWS();loadChats();});
 
 // ── СТАРТ ──
 (async function init(){
-  applyTheme(localStorage.getItem('krista_theme')||'coffee');
-  applyUI();applyI18n();refreshSoundVibUI();
+  applyTheme(localStorage.getItem('krista_theme')||'sunset');
+  applyUI();applyI18n();
   if(token&&currentUser){
     try{
       $('app').style.display='flex';
